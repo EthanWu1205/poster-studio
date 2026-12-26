@@ -1,0 +1,1593 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<title>Poster Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=IBM+Plex+Mono:wght@400;500&family=Playfair+Display:ital,wght@1,500;1,600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0a0807; --bg2:#120d0b; --cream:#f3ead9; --muted:rgba(243,234,217,.62);
+  --faint:rgba(243,234,217,.38); --line:rgba(243,234,217,.16);
+  --red:#e8262f; --amber:#e8a33d; --ink:#171006;
+  --display:"Anton",Impact,sans-serif; --serif:"Playfair Display",Georgia,serif;
+  --mono:"IBM Plex Mono",ui-monospace,monospace;
+  --sans:-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--cream);font-family:var(--sans);-webkit-font-smoothing:antialiased;overflow-x:hidden;
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+img{display:block;max-width:100%}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;min-height:36px}
+a{color:inherit}
+::selection{background:var(--red);color:#fff}
+.mono{font-family:var(--mono);font-size:.72rem;letter-spacing:.14em;text-transform:uppercase}
+.grain{position:fixed;inset:0;pointer-events:none;z-index:60;opacity:.05;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
+
+/* ---------- HERO : scene-first poster ---------- */
+.hero{position:relative;min-height:100svh;overflow:hidden;display:flex;flex-direction:column;
+  background:
+    radial-gradient(ellipse 90% 55% at 50% 88%,rgba(232,163,61,.16),transparent 60%),
+    radial-gradient(ellipse 70% 50% at 50% 30%,rgba(232,38,47,.10),transparent 65%),
+    linear-gradient(180deg,#0d0a09 0%,#070505 70%,#0a0807 100%)}
+.hero::after{content:"";position:absolute;inset:auto 0 0 0;height:34%;pointer-events:none;z-index:4;
+  background-image:radial-gradient(rgba(243,234,217,.5) 1px,transparent 1.4px);background-size:7px 7px;
+  -webkit-mask-image:linear-gradient(180deg,transparent,#000 85%);mask-image:linear-gradient(180deg,transparent,#000 85%);opacity:.16}
+.hero-top{position:relative;z-index:6;display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:1.1rem clamp(1.1rem,4vw,2.6rem)}
+.hero-top .mono{color:var(--muted)}
+.hero-nav{display:flex;gap:.4rem}
+.hero-nav a{font-family:var(--mono);font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;text-decoration:none;
+  padding:.65rem .8rem;border:1px solid var(--line);border-radius:999px;transition:border-color .3s,background .3s}
+.hero-nav a:hover,.hero-nav a:focus-visible{border-color:var(--cream);background:rgba(243,234,217,.08)}
+.hero-stage{position:relative;flex:1;display:flex;align-items:center;justify-content:center;min-height:62svh}
+.hero-title{position:absolute;z-index:1;left:50%;top:46%;transform:translate(-50%,-50%);text-align:center;width:100%;pointer-events:none}
+.hero-title .word{display:block;font-family:var(--display);font-size:clamp(5.2rem,21.5vw,21rem);line-height:.86;letter-spacing:.005em;color:var(--cream);
+  text-shadow:0 .04em .5em rgba(0,0,0,.55)}
+.hero-title .word .ch{display:inline-block;opacity:0;transform:translateY(.35em);filter:blur(14px);
+  animation:letterIn 1.5s cubic-bezier(.22,1,.36,1) forwards}
+@keyframes letterIn{to{opacity:1;transform:none;filter:blur(0)}}
+.hero-studio{position:absolute;z-index:3;right:clamp(1rem,9vw,9rem);bottom:9%;font-family:var(--serif);font-style:italic;font-weight:600;color:var(--amber);
+  font-size:clamp(2.6rem,8vw,6.4rem);line-height:1;transform:rotate(-4deg);text-shadow:0 .06em .5em rgba(0,0,0,.75);
+  opacity:0;animation:studioIn 1.6s .9s cubic-bezier(.22,1,.36,1) forwards}
+@keyframes studioIn{from{opacity:0;transform:rotate(-4deg) translateY(.25em);filter:blur(10px)}to{opacity:1;transform:rotate(-4deg);filter:blur(0)}}
+.hero-dancer{position:relative;z-index:2;height:min(76svh,860px);width:auto;max-width:92vw;object-fit:contain;
+  filter:drop-shadow(0 30px 60px rgba(0,0,0,.75)) saturate(1.06);
+  opacity:0;transform:scale(1.05) translateY(14px);animation:dancerIn 2s .35s cubic-bezier(.22,1,.36,1) forwards}
+@keyframes dancerIn{to{opacity:1;transform:none}}
+.hero-side{position:absolute;z-index:5;top:50%;font-family:var(--mono);font-size:.68rem;letter-spacing:.3em;text-transform:uppercase;color:var(--faint);
+  writing-mode:vertical-rl;transform:translateY(-50%)}
+.hero-side.l{left:clamp(.7rem,2.5vw,1.8rem);transform:translateY(-50%) rotate(180deg)}
+.hero-side.r{right:clamp(.7rem,2.5vw,1.8rem)}
+.hero-bottom{position:relative;z-index:6;display:flex;justify-content:space-between;align-items:flex-end;gap:1.2rem;
+  padding:0 clamp(1.1rem,4vw,2.6rem) clamp(1.4rem,4vh,2.4rem)}
+.hero-bottom h1{font-size:clamp(1.35rem,3.4vw,2.1rem);font-weight:600;letter-spacing:-.02em;line-height:1.12;max-width:15ch}
+.hero-bottom h1 em{font-family:var(--serif);font-style:italic;color:var(--amber);font-weight:600}
+.hero-bottom .note{font-family:var(--mono);font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);text-align:right;line-height:1.9;flex-shrink:0}
+.hero-bottom .note b{color:var(--cream);font-weight:500}
+
+/* ---------- MARQUEE (§11 exact) ---------- */
+.marquee{overflow:hidden;white-space:nowrap;border-top:1px solid var(--line);border-bottom:1px solid var(--line);
+  padding:1.05rem 0;background:var(--bg);
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);
+  mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
+.marquee-track{display:inline-flex;width:max-content;animation:marquee 34s linear infinite}
+.marquee:hover .marquee-track{animation-play-state:paused}
+@keyframes marquee{to{transform:translateX(-50%)}}
+.marquee-group{display:inline-flex;align-items:baseline}
+.marquee-group span{font-size:clamp(1.05rem,2.4vw,1.6rem);letter-spacing:.01em;padding:0 .9rem;color:var(--cream)}
+.marquee-group span.alt{font-family:var(--serif);font-style:italic;color:var(--muted)}
+.marquee-group i{font-style:normal;color:var(--amber)}
+
+/* ---------- SECTIONS ---------- */
+section{padding:clamp(3.6rem,9vh,6.5rem) clamp(1.1rem,4vw,2.6rem);max-width:1440px;margin:0 auto}
+.sec-head{display:flex;justify-content:space-between;align-items:baseline;gap:1rem;margin-bottom:2.2rem;flex-wrap:wrap}
+.sec-head h2{font-family:var(--display);font-weight:400;font-size:clamp(2.2rem,6vw,4.4rem);line-height:.95;letter-spacing:.01em;text-transform:uppercase}
+.sec-head h2 em{font-family:var(--serif);font-style:italic;text-transform:none;color:var(--amber);letter-spacing:0}
+.sec-head .mono{color:var(--faint)}
+
+/* steps: hover-wipe (§9 exact) */
+.steps{border-top:1px solid var(--line)}
+.step{position:relative;display:grid;grid-template-columns:4.2rem 1fr auto;gap:1.2rem;align-items:center;
+  padding:1.7rem .4rem;border-bottom:1px solid var(--line);overflow:hidden;text-align:left;width:100%}
+.step .fill{position:absolute;inset:0;background:var(--amber);transform:scaleX(0);transform-origin:left center;
+  transition:transform .45s cubic-bezier(.22,1,.36,1)}
+.step:hover .fill,.step:focus-visible .fill{transform:scaleX(1)}
+.step>*{position:relative;z-index:1;transition:color .45s cubic-bezier(.22,1,.36,1),transform .45s cubic-bezier(.22,1,.36,1)}
+.step .num{font-family:var(--mono);font-size:.8rem;letter-spacing:.14em;color:var(--faint)}
+.step .name{font-size:clamp(1.45rem,3.6vw,2.5rem);font-weight:600;letter-spacing:-.02em;line-height:1.08}
+.step .name small{display:block;font-size:.95rem;font-weight:400;letter-spacing:0;color:var(--muted);margin-top:.45rem;line-height:1.55;max-width:56ch;transition:color .45s cubic-bezier(.22,1,.36,1)}
+.step .tag{font-family:var(--mono);font-size:.68rem;letter-spacing:.14em;text-transform:uppercase;color:var(--faint);text-align:right}
+.step:hover .name,.step:focus-visible .name{transform:translateX(12px);color:var(--ink)}
+.step:hover .name small,.step:focus-visible .name small{color:rgba(23,16,6,.72)}
+.step:hover .num,.step:hover .tag,.step:focus-visible .num,.step:focus-visible .tag{color:rgba(23,16,6,.7)}
+.honest{margin-top:1.4rem;color:var(--muted);font-size:.98rem;line-height:1.65;max-width:64ch}
+.honest b{color:var(--cream);font-weight:600}
+
+/* ---------- STYLE SCENES ---------- */
+.styles{display:grid;grid-template-columns:1fr 1fr;gap:clamp(2.6rem,6vh,4.5rem) clamp(1.4rem,3.5vw,3rem)}
+.style{min-width:0}
+.style:nth-child(even){transform:translateY(clamp(0px,7vh,72px))}
+.scene{position:relative;overflow:hidden;border-radius:6px;corner-shape:squircle;aspect-ratio:4/4.6;background:#161110}
+.scene.tall{aspect-ratio:4/5.1}
+.scene img.ph{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform 1.6s cubic-bezier(.22,1,.36,1),filter 1.2s ease}
+.style:hover .scene img.ph{transform:scale(1.045)}
+.scene .shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(5,4,3,.28),transparent 32%,transparent 58%,rgba(5,4,3,.62));pointer-events:none}
+.scene .big{position:absolute;z-index:3;font-family:var(--display);line-height:.86;text-transform:uppercase;color:var(--cream);
+  font-size:clamp(3.4rem,9.5vw,7.6rem);letter-spacing:.01em;text-shadow:0 .05em .6em rgba(0,0,0,.5);pointer-events:none}
+.scene .cap{position:absolute;z-index:4;font-family:var(--mono);font-size:.66rem;letter-spacing:.16em;text-transform:uppercase;color:rgba(243,234,217,.85)}
+.halftone::after{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;
+  background-image:radial-gradient(rgba(10,8,7,.85) 1.1px,transparent 1.6px);background-size:6px 6px;mix-blend-mode:multiply;opacity:.5;
+  -webkit-mask-image:linear-gradient(200deg,transparent 30%,#000 96%);mask-image:linear-gradient(200deg,transparent 30%,#000 96%)}
+/* text outside frame */
+.frame-wrap{position:relative;padding:clamp(1.6rem,4vw,2.6rem) 0}
+.frame{position:relative;border:1px solid rgba(243,234,217,.4);padding:10px;background:#0e0b0a}
+.frame .scene{border-radius:2px}
+.outside{position:absolute;z-index:5;font-family:var(--display);text-transform:uppercase;line-height:.85;color:var(--cream);
+  font-size:clamp(4rem,11vw,8.6rem);pointer-events:none;text-shadow:0 .05em .6em rgba(0,0,0,.65)}
+.outside.a{top:-.32em;left:-.06em}
+.outside.b{bottom:-.3em;right:-.04em;color:var(--amber)}
+/* dormant */
+.dormant img.ph{filter:saturate(.12) brightness(.62) contrast(1.05)}
+.dormant.awake img.ph{filter:saturate(1.25) brightness(1.02)}
+.panes{position:absolute;inset:0;z-index:6;display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(3,1fr)}
+.pane{border:1px solid rgba(243,234,217,.42);background:rgba(16,14,13,.42);box-shadow:inset 0 0 0 1px rgba(0,0,0,.35),inset 0 -18px 30px rgba(0,0,0,.35);backdrop-filter:blur(3px) saturate(.4);
+  transition:opacity .5s cubic-bezier(.22,1,.36,1),transform .5s cubic-bezier(.22,1,.36,1);min-height:48px}
+.pane:hover{background:rgba(16,14,13,.16)}
+.pane.cleared{opacity:0;transform:scale(1.06);pointer-events:none}
+.dormant .state{left:1.1rem;bottom:1rem}
+.dormant.awake .state{color:#ffd9a0}
+.counter{position:absolute;z-index:7;top:1rem;right:1.1rem;font-family:var(--mono);font-size:.8rem;letter-spacing:.16em;
+  font-variant-numeric:tabular-nums;color:var(--cream);text-shadow:0 1px 12px rgba(0,0,0,.8)}
+.wake-line{position:absolute;z-index:7;left:1.1rem;top:1rem;font-family:var(--serif);font-style:italic;font-size:1.25rem;color:#ffe3b3;
+  opacity:0;transform:translateY(6px);transition:opacity 1s ease .3s,transform 1s ease .3s}
+.dormant.awake .wake-line{opacity:1;transform:none}
+.scene-tools{display:flex;gap:.6rem;margin-top:.8rem}
+.chip{font-family:var(--mono);font-size:.68rem;letter-spacing:.13em;text-transform:uppercase;
+  border:1px solid var(--line);border-radius:999px;padding:.6rem .95rem;transition:border-color .3s,background .3s,color .3s}
+.chip:hover,.chip:focus-visible{border-color:var(--cream)}
+.chip.on{background:var(--cream);color:var(--ink);border-color:var(--cream)}
+/* focus blur */
+.focus-scene img.ph{will-change:filter,transform}
+.focus-line{position:absolute;z-index:4;left:1.1rem;right:1.1rem;bottom:4.6rem;height:1px;background:rgba(243,234,217,.16)}
+.focus-line i{display:block;height:100%;background:var(--amber);transform-origin:left;transform:scaleX(0);box-shadow:0 0 12px rgba(232,163,61,.8)}
+/* marquee scene */
+.scene-marquee{position:absolute;z-index:4;left:0;right:0;top:44%;overflow:hidden;white-space:nowrap;
+  border-top:1px solid rgba(243,234,217,.35);border-bottom:1px solid rgba(243,234,217,.35);
+  padding:.55rem 0;background:rgba(8,6,5,.38);backdrop-filter:blur(2px)}
+.scene-marquee .marquee-track{animation-duration:18s}
+.scene-marquee span{font-family:var(--display);font-size:1.5rem;letter-spacing:.06em;text-transform:uppercase;padding:0 .7rem;color:var(--cream)}
+.scene-marquee i{font-style:normal;color:var(--red)}
+/* halftone toggle */
+.print-scene img.ph{filter:grayscale(1) contrast(1.12)}
+.print-scene .dots{position:absolute;inset:0;z-index:2;pointer-events:none;transition:opacity .8s ease;
+  background-image:radial-gradient(rgba(8,6,5,.9) 1.3px,transparent 1.9px);background-size:6px 6px;mix-blend-mode:multiply;opacity:.62}
+.print-scene.off .dots{opacity:0}
+.style-meta{padding-top:1.15rem}
+.style-meta .row{display:flex;justify-content:space-between;align-items:baseline;gap:1rem}
+.style-meta h3{font-size:1.35rem;font-weight:600;letter-spacing:-.015em}
+.style-meta .no{font-family:var(--mono);font-size:.72rem;letter-spacing:.14em;color:var(--faint)}
+.style-meta p{color:var(--muted);line-height:1.62;margin-top:.5rem;font-size:.97rem;max-width:52ch}
+.style-meta p b{color:var(--cream);font-weight:600}
+.style-meta .use{margin-top:1rem}
+.style.selected .scene{outline:2px solid var(--amber);outline-offset:5px}
+
+/* minecraft background */
+.style:hover .mc-scene img.ph{transform:none}
+.mc-scene img.after{clip-path:inset(0 32% 0 0)}
+.mc-scene .cap{background:rgba(8,6,5,.58);padding:.45rem .7rem;border-radius:999px;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+.mc-seam{position:absolute;z-index:5;top:0;bottom:0;left:68%;width:2px;background:var(--cream);transform:translateX(-1px);box-shadow:0 0 16px rgba(0,0,0,.75);pointer-events:none}
+.mc-seam::after{content:"◂ ▸";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);white-space:nowrap;
+  font-family:var(--mono);font-size:.62rem;letter-spacing:.1em;color:var(--ink);background:var(--cream);
+  padding:.5rem .65rem;border-radius:999px;box-shadow:0 6px 20px rgba(0,0,0,.5)}
+.mc-range{position:absolute;z-index:8;left:1rem;right:1rem;bottom:.55rem;width:calc(100% - 2rem);height:44px;
+  accent-color:var(--amber);cursor:ew-resize;background:transparent}
+.prompt-box{margin-top:1.1rem;border:1px solid var(--line);border-radius:10px;corner-shape:squircle;padding:1rem 1.1rem;background:rgba(243,234,217,.03)}
+.prompt-box summary{font-family:var(--mono);font-size:.68rem;letter-spacing:.14em;text-transform:uppercase;color:var(--amber);cursor:pointer;min-height:36px;display:flex;align-items:center}
+.prompt-box p{color:var(--muted);font-size:.9rem;line-height:1.65;margin:.4rem 0 1rem}
+.chip:disabled{opacity:.35;cursor:default}
+.title-input:disabled{opacity:.35}
+
+/* geometry symbol postcard: symbol only, regular 4x6 postcard, no photo half */
+.geo-scene{display:flex;align-items:center;justify-content:center;gap:clamp(1rem,4vw,3.5rem);
+  padding:clamp(1.4rem,4vh,2.6rem) clamp(1rem,4vw,3rem);
+  background:radial-gradient(ellipse 60% 80% at 50% 45%,rgba(20,120,130,.16),transparent 65%),radial-gradient(ellipse 45% 55% at 82% 90%,rgba(232,98,44,.12),transparent 70%),#100d0c}
+.geo-side{font-family:var(--mono);font-size:.66rem;letter-spacing:.16em;text-transform:uppercase;color:var(--faint);
+  line-height:2.1;max-width:16ch}
+.geo-side b{color:var(--cream);font-weight:500}
+.geo-side.right{text-align:right}
+.geo-postcard{position:relative;flex-shrink:0;width:min(330px,68vw);aspect-ratio:2/3;
+  background:#f4f0e6;border-radius:3px;overflow:hidden;
+  box-shadow:0 34px 80px rgba(0,0,0,.72),0 4px 18px rgba(0,0,0,.55);
+  transform:rotate(-1.2deg);transition:transform 1.4s cubic-bezier(.22,1,.36,1)}
+.style:hover .geo-postcard{transform:rotate(0deg) translateY(-4px)}
+.geo-postcard svg{width:100%;height:100%;display:block}
+.geo-postcard::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.16;mix-blend-mode:multiply;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E")}
+@media (max-width:820px){.geo-side{display:none}.geo-postcard{width:min(250px,68vw)}}
+.prompt-box p.geo-prompt{white-space:pre-wrap}
+
+/* ---------- BRIEF BUILDER ---------- */
+.brief{background:var(--bg2);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.brief-inner{max-width:1440px;margin:0 auto;padding:clamp(3.6rem,9vh,6.5rem) clamp(1.1rem,4vw,2.6rem)}
+.brief-grid{display:grid;grid-template-columns:1.15fr 1fr;gap:clamp(2rem,5vw,4.5rem);align-items:start}
+.field{margin-bottom:1.9rem}
+.field label{display:block;font-family:var(--mono);font-size:.7rem;letter-spacing:.16em;text-transform:uppercase;color:var(--faint);margin-bottom:.85rem}
+.chips{display:flex;flex-wrap:wrap;gap:.55rem}
+.title-input{width:100%;background:transparent;border:0;border-bottom:1px solid var(--line);color:var(--cream);
+  font-family:var(--display);font-size:clamp(2.4rem,7vw,4.2rem);text-transform:uppercase;letter-spacing:.02em;
+  padding:.15rem 0 .5rem;outline:none;border-radius:0}
+.title-input::placeholder{color:rgba(243,234,217,.22)}
+.title-input:focus{border-bottom-color:var(--amber)}
+.brief-card{border:1px solid var(--line);border-radius:10px;corner-shape:squircle;padding:1.5rem;background:rgba(243,234,217,.03)}
+.brief-card .mono{color:var(--faint)}
+.brief-text{font-size:1.12rem;line-height:1.65;margin:.9rem 0 1.4rem;white-space:pre-wrap}
+.brief-text b{color:var(--amber);font-weight:600}
+.copy-btn{display:inline-flex;align-items:center;gap:.6rem;background:var(--cream);color:var(--ink);
+  font-weight:600;font-size:.98rem;padding:.95rem 1.5rem;border-radius:999px;min-height:48px;
+  transition:transform .15s ease,background .3s}
+.copy-btn:active{transform:scale(.97)}
+.copy-btn.done{background:var(--amber)}
+.brief-note{color:var(--muted);font-size:.92rem;line-height:1.6;margin-top:1.1rem}
+
+/* ---------- GALLERY / QUALITY ---------- */
+.gallery-empty{position:relative;overflow:hidden;border:1px solid var(--line);border-radius:10px;corner-shape:squircle;
+  min-height:340px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:.9rem;padding:3rem 1.4rem;
+  background:radial-gradient(ellipse 70% 60% at 50% 110%,rgba(232,38,47,.13),transparent 65%),#0d0a09}
+.gallery-empty .count{font-family:var(--display);font-size:clamp(4.5rem,14vw,9rem);line-height:.9;color:transparent;
+  -webkit-text-stroke:1.5px rgba(243,234,217,.45)}
+.gallery-empty p{color:var(--muted);line-height:1.65;max-width:46ch}
+.gallery-empty p b{color:var(--cream)}
+.quality{display:grid;grid-template-columns:repeat(4,1fr);gap:1.6rem;margin-top:3rem;border-top:1px solid var(--line);padding-top:2rem}
+.quality div .mono{color:var(--amber);display:block;margin-bottom:.6rem}
+.quality p{color:var(--muted);line-height:1.6;font-size:.95rem}
+footer{padding:2.6rem clamp(1.1rem,4vw,2.6rem) 3.4rem;max-width:1440px;margin:0 auto;
+  display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;border-top:1px solid var(--line)}
+footer .mono{color:var(--faint);line-height:2}
+.verdict{display:inline-block;margin-top:.85rem;font-family:var(--mono);font-size:.68rem;letter-spacing:.13em;text-transform:uppercase;
+  border:1px solid rgba(232,163,61,.55);color:var(--amber);border-radius:999px;padding:.5rem .85rem}
+.verdict.dim{border-color:var(--line);color:var(--faint)}
+.split-scene img.ph.b{clip-path:polygon(58% 0,100% 0,100% 100%,38% 100%);filter:saturate(1.3) contrast(1.08)}
+.split-scene .seam{position:absolute;z-index:3;top:-10%;bottom:-10%;left:48%;width:2px;background:var(--cream);transform:rotate(11deg);box-shadow:0 0 18px rgba(0,0,0,.7)}
+.scene.poster{aspect-ratio:4/5;cursor:zoom-in}
+.scene.poster.jump{aspect-ratio:2/3}
+.scene.poster .cap{background:rgba(8,6,5,.58);padding:.45rem .7rem;border-radius:999px;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);z-index:5}
+.verdict.liked{background:var(--amber);color:var(--ink);border-color:var(--amber);font-weight:500}
+.gallery-sub{display:flex;justify-content:space-between;align-items:baseline;gap:1rem;flex-wrap:wrap;margin:3.2rem 0 1.4rem;border-top:1px solid var(--line);padding-top:2.2rem}
+.gallery-sub h3{font-family:var(--display);font-weight:400;font-size:clamp(1.7rem,4vw,2.8rem);line-height:.95;text-transform:uppercase}
+.gallery-sub h3 em{font-family:var(--serif);font-style:italic;text-transform:none;color:var(--amber)}
+.gallery-sub .mono{color:var(--faint)}
+.gallery-note{color:var(--muted);line-height:1.65;max-width:68ch;margin-bottom:1.8rem}
+.gallery-note b{color:var(--cream)}
+.style.wide{grid-column:1/-1}
+.style.wide .scene{aspect-ratio:16/8.5}
+.gallery-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(1rem,2.5vw,1.8rem)}
+.poster-card{text-align:left;padding:0;-webkit-tap-highlight-color:transparent}
+.poster-card .frame2{overflow:hidden;border-radius:6px;corner-shape:squircle;border:1px solid var(--line)}
+.poster-card img{width:100%;aspect-ratio:4/5;object-fit:cover;transition:transform 1.2s cubic-bezier(.22,1,.36,1)}
+.poster-card:hover img{transform:scale(1.035)}
+.poster-card .meta{display:flex;justify-content:space-between;gap:.8rem;padding:.75rem .1rem 0;align-items:baseline}
+.poster-card .meta b{font-weight:600;font-size:1rem}
+.poster-card .meta span{font-family:var(--mono);font-size:.64rem;letter-spacing:.12em;text-transform:uppercase;color:var(--amber);text-align:right}
+.poster-card.rejected img{filter:grayscale(.7) brightness(.75)}
+.poster-card.rejected .meta span{color:var(--faint)}
+.gallery-source{display:flex;gap:1.2rem;align-items:center;margin-bottom:2rem;flex-wrap:wrap}
+.gallery-source img{width:92px;height:92px;object-fit:cover;border-radius:6px;border:1px solid var(--line)}
+.gallery-source p{color:var(--muted);line-height:1.65;max-width:62ch}
+.gallery-source p b{color:var(--cream)}
+.rules{display:grid;grid-template-columns:1fr 1fr;gap:1.6rem;margin-top:2.6rem}
+.rules div{border-top:1px solid var(--line);padding-top:1.2rem}
+.rules .mono{color:var(--amber);display:block;margin-bottom:.6rem}
+.rules p{color:var(--muted);line-height:1.65}
+.rules p b{color:var(--cream)}
+.lightbox{position:fixed;inset:0;z-index:80;background:rgba(5,4,3,.985);backdrop-filter:blur(8px);display:none;align-items:center;justify-content:center;flex-direction:column;gap:1rem;padding:1.2rem}
+.lightbox.open{display:flex}
+.lightbox img{max-height:82svh;max-width:min(94vw,640px);border-radius:6px;box-shadow:0 40px 100px rgba(0,0,0,.8)}
+.lightbox .mono{color:var(--muted)}
+@media (max-width:820px){.gallery-grid{grid-template-columns:1fr 1fr}.rules{grid-template-columns:1fr}.style.wide .scene{aspect-ratio:4/4.9}}
+footer .serif{font-family:var(--serif);font-style:italic;font-size:1.3rem;color:var(--muted)}
+
+/* ---------- MAKE IT HERE : upload + instant posters ---------- */
+.maker{background:linear-gradient(180deg,#0d0a09,#0a0807 30%);border-bottom:1px solid var(--line)}
+.maker-inner{max-width:1440px;margin:0 auto;padding:clamp(3.6rem,9vh,6.5rem) clamp(1.1rem,4vw,2.6rem)}
+.maker-grid{display:grid;grid-template-columns:340px 1fr;gap:clamp(1.8rem,4vw,3.5rem);align-items:start}
+.maker-controls{position:sticky;top:1.2rem}
+.dropzone{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.55rem;text-align:center;
+  border:1.5px dashed rgba(243,234,217,.4);border-radius:10px;corner-shape:squircle;padding:2rem 1.2rem;cursor:pointer;
+  background:radial-gradient(ellipse 80% 70% at 50% 115%,rgba(232,163,61,.14),transparent 65%),rgba(243,234,217,.03);
+  transition:border-color .3s,background .3s}
+.dropzone:hover,.dropzone:focus-visible,.dropzone.drag{border-color:var(--amber);background:rgba(232,163,61,.08)}
+.dropzone .big-plus{font-family:var(--display);font-size:2.6rem;line-height:1;color:var(--amber)}
+.dropzone b{font-size:1.08rem;font-weight:600}
+.dropzone span{color:var(--muted);font-size:.88rem;line-height:1.55}
+.dropzone input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.dropzone:focus-within{border-color:var(--amber);background:rgba(232,163,61,.08)}
+.photo-status{font-family:var(--mono);font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);
+  line-height:1.8;margin:.9rem 0 1.6rem;overflow-wrap:anywhere}
+.photo-status b{color:var(--amber);font-weight:500}
+.maker-field{margin-bottom:1.45rem}
+.maker-field label{display:block;font-family:var(--mono);font-size:.68rem;letter-spacing:.16em;text-transform:uppercase;color:var(--faint);margin-bottom:.6rem}
+.maker-field label output{color:var(--amber);letter-spacing:.05em}
+.text-input{width:100%;background:rgba(243,234,217,.04);border:1px solid var(--line);border-radius:8px;color:var(--cream);
+  font-size:1rem;padding:.8rem .9rem;outline:none;min-height:48px}
+.text-input:focus{border-color:var(--amber)}
+.text-input.title{font-family:var(--display);font-size:1.7rem;letter-spacing:.03em;text-transform:uppercase}
+.maker-field input[type=range]{width:100%;height:36px;accent-color:var(--amber);cursor:pointer;background:transparent}
+.slider-row{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.maker-note{color:var(--muted);font-size:.9rem;line-height:1.62;margin-top:1.3rem}
+.maker-note b{color:var(--cream);font-weight:600}
+.download-all{width:100%;justify-content:center;margin-top:.4rem}
+.poster-wall{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(1rem,2.2vw,1.7rem)}
+.made-poster{min-width:0}
+.made-poster .canvas-wrap{position:relative;overflow:hidden;border-radius:6px;corner-shape:squircle;border:1px solid var(--line);
+  background:#161110;cursor:zoom-in;padding:0;width:100%;display:block}
+.made-poster canvas{width:100%;height:auto;display:block;aspect-ratio:4/5}
+.made-poster.postcard canvas{aspect-ratio:2/3}
+.made-poster.postcard .canvas-wrap{background:#f4f0e6}
+.made-poster .meta{display:flex;justify-content:space-between;align-items:center;gap:.7rem;padding:.7rem .1rem 0}
+.made-poster .meta b{font-weight:600;font-size:.98rem}
+.made-poster .meta .no{font-family:var(--mono);font-size:.64rem;letter-spacing:.12em;color:var(--faint);display:block;margin-top:.2rem}
+.dl-btn{font-family:var(--mono);font-size:.66rem;letter-spacing:.12em;text-transform:uppercase;flex-shrink:0;
+  border:1px solid rgba(232,163,61,.55);color:var(--amber);border-radius:999px;padding:.65rem .9rem;min-height:40px;
+  transition:background .3s,color .3s,border-color .3s}
+.dl-btn:hover,.dl-btn:focus-visible{background:var(--amber);color:var(--ink);border-color:var(--amber)}
+@media (max-width:1020px){.poster-wall{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:820px){
+  .maker-grid{grid-template-columns:1fr}
+  .maker-controls{position:static}
+  .poster-wall{gap:.9rem}
+  .made-poster .meta{flex-direction:column;align-items:flex-start;gap:.45rem}
+}
+
+@media (max-width:820px){
+  .styles{grid-template-columns:1fr}
+  .style:nth-child(even){transform:none}
+  .scene,.scene.tall{aspect-ratio:4/4.9}
+  .brief-grid{grid-template-columns:1fr}
+  .quality{grid-template-columns:1fr 1fr}
+  .step{grid-template-columns:2.6rem 1fr;padding:1.45rem .2rem}
+  .step .tag{display:none}
+  .hero-side{display:none}
+  .hero-bottom{flex-direction:column;align-items:flex-start}
+  .hero-bottom .note{text-align:left}
+  .hero-dancer{height:min(54svh,520px)}
+  .hero-title{top:30%}
+  .hero-title .word{font-size:20.5vw}
+  .hero-studio{right:1.1rem;bottom:4%;font-size:3.1rem}
+  .hero-stage{min-height:56svh}
+  .hero-top .mono{display:none}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+  .hero-title .word .ch,.hero-studio,.hero-dancer{opacity:1;transform:none;filter:none}
+  .marquee-track{animation:none}
+}
+</style>
+</head>
+<body>
+<div class="grain" aria-hidden="true"></div>
+
+<!-- HERO -->
+<header class="hero">
+  <div class="hero-top">
+    <span class="mono">For Ethan · Photo in, poster out</span>
+    <nav class="hero-nav" aria-label="Sections">
+      <a href="#make">Make</a><a href="#how">How</a><a href="#styles">Styles</a><a href="#gallery">Gallery</a>
+    </nav>
+  </div>
+  <div class="hero-stage">
+    <div class="hero-title" aria-hidden="true">
+      <span class="word"><span class="ch" style="animation-delay:.05s">P</span><span class="ch" style="animation-delay:.14s">O</span><span class="ch" style="animation-delay:.23s">S</span><span class="ch" style="animation-delay:.32s">T</span><span class="ch" style="animation-delay:.41s">E</span><span class="ch" style="animation-delay:.5s">R</span></span>
+    </div>
+    <span class="hero-studio" aria-hidden="true">studio</span>
+    <span class="hero-side l">Scene first · Subject in front</span>
+    <span class="hero-side r">Halftone finish · Colors from the photo</span>
+    <img class="hero-dancer" src="assets/dancer-cutout.webp" alt="Dancer in a flowing red dress, cut out and layered in front of the huge POSTER title">
+  </div>
+  <div class="hero-bottom">
+    <h1>Send a photo.<br>Get a <em>poster.</em></h1>
+    <p class="note"><b>Upload right here, get posters now</b><br>Seven styles instantly here · 4 new Dec 25 styles in chat<br>Posters 1600 × 2000 · Geometry postcard 1200 × 1800<br>You judge which one wins</p>
+  </div>
+</header>
+
+<!-- MARQUEE -->
+<div class="marquee" aria-label="Poster styles">
+  <div class="marquee-track" id="marqueeTrack"></div>
+</div>
+
+<!-- MAKE IT HERE -->
+<div class="maker" id="make">
+  <div class="maker-inner">
+    <div class="sec-head"><h2>Make it <em>here</em></h2><span class="mono">Upload · Seven instant styles · Download finished</span></div>
+    <div class="maker-grid">
+      <div class="maker-controls">
+        <label class="dropzone" id="dropzone" tabindex="0">
+          <span class="big-plus" aria-hidden="true">+</span>
+          <b>Drop your photo here</b>
+          <span>or tap to pick one. JPG, PNG, WebP.<br>You can also paste an image anywhere on this page.<br>It never leaves your device.</span>
+          <input type="file" id="photoInput" accept="image/*" aria-label="Upload a photo to turn into posters">
+        </label>
+        <p class="photo-status" id="photoStatus">Showing a sample photo — upload yours to replace it</p>
+
+        <div class="maker-field">
+          <label for="makeTitle">Big word</label>
+          <input class="text-input title" id="makeTitle" type="text" value="Powder" maxlength="16" autocomplete="off">
+        </div>
+        <div class="maker-field">
+          <label for="makeSecond">Second word / serif line</label>
+          <input class="text-input" id="makeSecond" type="text" value="first tracks" maxlength="28" autocomplete="off">
+        </div>
+        <div class="maker-field">
+          <label for="makeCaption">Small caption</label>
+          <input class="text-input" id="makeCaption" type="text" value="one clear morning" maxlength="42" autocomplete="off">
+        </div>
+        <div class="maker-field">
+          <label>Big word placement</label>
+          <div class="chips" id="placeChips">
+            <button class="chip on" type="button" data-place="top">Top</button>
+            <button class="chip" type="button" data-place="bottom">Bottom</button>
+            <button class="chip" type="button" data-place="both">Top + bottom</button>
+          </div>
+        </div>
+        <div class="maker-field">
+          <label for="makeZoom">Zoom <output id="zoomOut">100%</output></label>
+          <input type="range" id="makeZoom" min="100" max="230" value="100">
+        </div>
+        <div class="slider-row">
+          <div class="maker-field">
+            <label for="makeX">Move ↔</label>
+            <input type="range" id="makeX" min="0" max="100" value="50" aria-label="Move photo left or right">
+          </div>
+          <div class="maker-field">
+            <label for="makeY">Move ↕</label>
+            <input type="range" id="makeY" min="0" max="100" value="50" aria-label="Move photo up or down">
+          </div>
+        </div>
+        <div class="maker-field">
+          <label for="makeFinish">Print finish <output id="finishOut">55%</output></label>
+          <input type="range" id="makeFinish" min="0" max="100" value="55">
+        </div>
+        <button class="copy-btn download-all" type="button" id="downloadAll">Download all seven PNGs</button>
+        <p class="maker-note">Posters export at <b>1600 × 2000</b>; the <b>Geometry Symbol</b> exports as a regular <b>4 × 6 in postcard, 1200 × 1800</b> — symbol only, your original photo is not in it. Tap any poster to see it big. Colors are sampled from your photo, and the big word sits <b>top and/or bottom, never center</b>, the way you picked for Berkeley.</p>
+        <p class="maker-note">Geometry here is built from your photo's colors and light structure; in chat, Muse remakes it as a semantic symbol from the subject itself. <b>Minecraft Background</b> is the one style not made here — rebuilding a background as voxels needs the AI in the Poster Studio chat, and it stays opt-in only. Same for a fully AI-remade version of any style: upload in chat and Muse makes it. The <b>four new Dec 25 styles</b> — Fluted Glass, Brutalist, Subject in Letters, Sports Micrographics — are AI styles too: they hang in the library and gallery below, and the brief builder asks for them in chat.</p>
+      </div>
+      <div class="poster-wall" id="posterWall" aria-live="polite"></div>
+    </div>
+  </div>
+</div>
+
+<!-- HOW -->
+<section id="how">
+  <div class="sec-head"><h2>How it <em>works</em></h2><span class="mono">Upload here · Or in chat for the AI versions</span></div>
+  <div class="steps">
+    <button class="step" type="button" data-goto="#make">
+      <span class="fill" aria-hidden="true"></span><span class="num">01</span>
+      <span class="name">Upload your photo above
+        <small>Drop it in, type your big word, slide the crop until the subject sits right. A person, a place, a product, a moment — the stronger the subject, the stronger the poster.</small></span>
+      <span class="tag">Right here</span>
+    </button>
+    <button class="step" type="button" data-goto="#make">
+      <span class="fill" aria-hidden="true"></span><span class="num">02</span>
+      <span class="name">Get the instant seven, finished
+        <small>Scene-First to Split at 1600 × 2000, plus the Geometry Symbol as a symbol-only 4 × 6 postcard — no original photo in that one — with colors sampled from your photo. The four new Dec 25 styles (§20, §24, §25, §26) join the AI set in chat. Want the AI-remade versions, or Minecraft Background? Upload in the Poster Studio chat — Minecraft only when you explicitly ask.</small></span>
+      <span class="tag">Instant + chat</span>
+    </button>
+    <button class="step" type="button" data-goto="#gallery">
+      <span class="fill" aria-hidden="true"></span><span class="num">03</span>
+      <span class="name">You judge which wins
+        <small>Download the winners. Your verdicts get saved on each style below, and the sets Muse makes in chat hang in the gallery.</small></span>
+      <span class="tag">Your call</span>
+    </button>
+  </div>
+  <p class="honest">Two ways to make: <b>here</b> for finished posters in seconds, your photo never leaving your device — or the <b>Poster Studio chat</b>, where Muse remakes your photo with AI in every style, Minecraft included only on request.</p>
+</section>
+
+<!-- STYLES -->
+<section id="styles" style="padding-top:0">
+  <div class="sec-head"><h2>The <em>styles</em></h2><span class="mono">13 styles · 4 new Dec 25 · Geometry postcard · Minecraft opt-in only</span></div>
+  <div class="styles">
+
+    <!-- 1 Scene-First -->
+    <article class="style" data-style="Scene-First Hero">
+      <div class="scene halftone">
+        <img class="ph" src="assets/hero-snow.jpg" alt="Snowboarder in a yellow jacket carving through blue powder snow" loading="lazy">
+        <div class="shade"></div>
+        <span class="cap" style="top:1rem;left:1.1rem">Photo fills the frame</span>
+        <span class="big" style="left:1rem;bottom:.55rem">Powder</span>
+        <span class="cap" style="right:1.1rem;bottom:1.1rem">Halftone fade</span>
+      </div>
+      <div class="style-meta">
+        <div class="row"><h3>Scene-First Hero</h3><span class="no">01 / §7</span></div>
+        <p>Your photo becomes the whole poster. Title huge, subject layered in front of the letters, colors pulled from the image itself, halftone print finish. <b>Best upload:</b> one clear subject with space around it. <b>Title:</b> one strong word.</p>
+        <span class="verdict">Ethan · Pizza: very nice</span> <button class="chip use" type="button">Brief this one</button>
+      </div>
+    </article>
+
+    <!-- 2 Text Outside Frame -->
+    <article class="style" data-style="Text Outside Frame">
+      <div class="frame-wrap">
+        <div class="frame">
+          <div class="scene tall">
+            <img class="ph" src="assets/city.jpg" alt="Person with a blue umbrella crossing a rain-slicked city street at night" loading="lazy" style="object-position:center 62%">
+            <div class="shade"></div>
+            <span class="cap" style="left:1rem;bottom:1rem">Inside the frame</span>
+          </div>
+        </div>
+        <span class="outside a" aria-hidden="true">Rain</span>
+        <span class="outside b" aria-hidden="true">City</span>
+      </div>
+      <div class="style-meta">
+        <div class="row"><h3>Text Outside Frame</h3><span class="no">02 / Threads</span></div>
+        <p>The photo sits in a frame and the title breaks out of it — letters spill past the edges, half in the picture, half in the room. From the @jenniferzhao08 post you sent. <b>Best upload:</b> a scene with a clear border-worthy center. <b>Title:</b> two short words, one for each corner.</p>
+        <span class="verdict">Ethan · Pizza: very nice</span> <button class="chip use" type="button">Brief this one</button>
+      </div>
+    </article>
+
+    <!-- 4 Focus-Blur -->
+    <article class="style" data-style="Focus-Blur">
+      <div class="scene focus-scene" id="focusScene">
+        <img class="ph" id="focusImg" src="assets/climber.jpg" alt="Climber standing on a summit above the clouds" loading="lazy">
+        <div class="shade"></div>
+        <span class="cap" style="top:1rem;left:1.1rem">Scroll — focus pulls in</span>
+        <div class="focus-line" aria-hidden="true"><i id="focusLineFill"></i></div>
+        <span class="big" style="left:1rem;bottom:.55rem">Summit</span>
+      </div>
+      <div class="style-meta">
+        <div class="row"><h3>Focus-Blur</h3><span class="no">05 / §9</span></div>
+        <p>A journey poster: the scene starts soft and pulls into focus as you scroll, one sharp moment, neighbors blurred, a thin amber line drawing the route. <b>Best upload:</b> a place or a climb with a destination. <b>Title:</b> the place name.</p>
+        <span class="verdict">Ethan · Pizza: nice</span> <button class="chip use" type="button">Brief this one</button>
+      </div>
+    </article>
+
+    <!-- 5 Marquee Identity -->
+    <article class="style" data-style="Marquee Identity">
+      <div class="scene">
+        <img class="ph" src="assets/dancer.jpg" alt="Dancer in red on a dark stage" loading="lazy" style="object-position:center 30%">
+        <div class="shade"></div>
+        <span class="cap" style="top:1rem;left:1.1rem">Identity in motion</span>
+        <div class="scene-marquee" aria-hidden="true"><div class="marquee-track" id="sceneMarquee"></div></div>
+        <span class="big" style="left:1rem;bottom:.55rem;font-size:clamp(2.8rem,8vw,6rem)">Live</span>
+      </div>
+      <div class="style-meta">
+        <div class="row"><h3>Marquee Identity</h3><span class="no">06 / §11</span></div>
+        <p>One looping line of fragments runs through the poster — who, where, what — separated by middle dots, never stopping. <b>Best upload:</b> a portrait or performance shot. <b>Title:</b> 5–7 short fragments instead of one word.</p>
+        <span class="verdict">Ethan · Pizza: very nice</span> <button class="chip use" type="button">Brief this one</button>
+      </div>
+    </article>
+
+    <!-- 6 Halftone Print -->
+    <article class="style" data-style="Halftone Print">
+      <div class="scene print-scene" id="printScene">
+        <img class="ph" src="assets/jazz.jpg" alt="Trumpet player in black and white under stage light" loading="lazy">
+        <div class="dots" aria-hidden="true"></div>
+        <div class="shade"></div>
+        <span class="cap" style="top:1rem;left:1.1rem">Printed, not pasted</span>
+        <span class="big" style="left:1rem;bottom:.55rem">Trumpet</span>
+      </div>
+      <div class="scene-tools">
+        <button class="chip on" type="button" id="halftoneToggle" aria-pressed="true">Halftone on</button>
+      </div>
+      <div class="style-meta">
+        <div class="row"><h3>Halftone Print</h3><span class="no">03 / §7 finish</span></div>
+        <p>The finishing step on its own: dot screen, grain, slight misregistration, so the photo looks printed into paper. Toggle it off above to feel the difference. <b>Best upload:</b> high contrast, strong light. <b>Title:</b> one word, heavy type.</p>
+        <span class="verdict dim">Ethan · Pizza: unjudged</span> <button class="chip use" type="button">Brief this one</button>
+      </div>
+    </article>
+    <!-- 8 Minecraft Background -->
+    <article class="style" data-style="Minecraft Background">
+      <div class="scene mc-scene" id="mcScene">
+        <img class="ph" src="assets/dec25-25-jump-frog.webp" alt="Sample poster (personal photo excluded from public repo)" loading="lazy">
+        <img class="ph after" id="mcAfter" src="assets/dec25-20-fluted-glass.webp" alt="Same photo with the Minecraft Background effect: Sample" loading="lazy">
+        <span class="mc-seam" id="mcSeam" aria-hidden="true"></span>
+        <span class="cap" style="top:1rem;left:1.1rem">Minecraft</span>
+        <span class="cap" style="top:1rem;right:1.1rem">Original</span>
+        <input class="mc-range" id="mcRange" type="range" min="0" max="100" value="68" aria-label="Reveal Minecraft background versus original photo">
+      </div>
+      <div class="style-meta">
+        <div class="row"><h3>Minecraft Background</h3><span class="no">08 / §17</span></div>
+        <p>Kept here in the Space, not in the default batch — <b>only made when you explicitly ask for Minecraft</b>, since it is not commonly useful. The fun one. <b>You stay 100% photorealistic and untouched</b> — same face, clothes, pose — and the background gets rebuilt as a Minecraft voxel replica of the exact same place: same path curve, tree positions, building silhouette, same framing. <b>No title text on this style.</b> Drag the slider to compare with your campus photo. Honest flaw in this sample: the building gained a spire that was not there, and thin twigs stayed a bit real. <b>Best upload:</b> you plus a clear background behind you — trees, a street, a building, anything with structure to rebuild.</p>
+        <span class="verdict">Ethan · In the Space · Opt-in only</span> <button class="chip use" type="button">Brief this one</button>
+        <details class="prompt-box">
+          <summary>Original prompt · Word for word</summary>
+          <p id="mcPrompt">Keep the human subject 100 percent photorealistic and untouched. No pixel filter, no stylization, no lighting remap on skin. Preserve exact facial detail, pores, fabric weave, hair strands, natural shadows. Expression and posture remain identical. Rebuild the background as a structurally accurate Minecraft voxel replica of the original location. Do not reinterpret. Match the exact layout, spacing, depth, and geometry from the reference image. If there is a path, replicate its exact curve and width using gravel or dirt blocks. If there are trees, match trunk positions, height ratios, canopy spread using appropriate log and leaf blocks. If there are buildings, recreate their silhouette, window placement, roof angle using Minecraft block geometry. If there are rocks, benches, fences, signs, convert them into block equivalents but maintain their exact position and proportion relative to the subject. Perspective must match the original photo perfectly. Horizon line, camera height, focal distance, framing, subject scale all identical. Any object physically touching the subject must convert into Minecraft logic.</p>
+          <button class="chip" type="button" id="copyMcPrompt">Copy prompt</button>
+        </details>
+      </div>
+    </article>
+
+    <!-- 9 Geometry Symbol Postcard -->
+    <article class="style wide" data-style="Geometry Symbol Postcard">
+      <div class="scene geo-scene">
+        <p class="geo-side"><b>You upload<br>the original</b><br>It stays yours —<br>not in the result</p>
+        <div class="geo-postcard" role="img" aria-label="Geometry Symbol postcard example: an abstract Swiss-style symbol of arcs, a diagonal structure line, nodes and modular bars in blue, amber and red on warm white paper, with tiny index text. No photograph.">
+          <svg viewBox="0 0 400 600" aria-hidden="true">
+            <rect width="400" height="600" fill="#f4f0e6"/>
+            <g stroke="#171512" stroke-width="1" opacity=".09">
+              <path d="M50 0V600M100 0V600M150 0V600M200 0V600M250 0V600M300 0V600M350 0V600"/>
+              <path d="M0 75H400M0 150H400M0 225H400M0 300H400M0 375H400M0 450H400M0 525H400"/>
+            </g>
+            <g stroke="#171512" stroke-width="1.4" opacity=".65">
+              <path d="M24 34h16M32 26v16M360 34h16M368 26v16M24 566h16M32 558v16M360 566h16M368 558v16"/>
+            </g>
+            <text x="48" y="52" font-family="IBM Plex Mono,monospace" font-size="10" letter-spacing="3" fill="#171512">SYMBOL STUDY — 09</text>
+            <text x="352" y="52" text-anchor="end" font-family="IBM Plex Mono,monospace" font-size="10" letter-spacing="2" fill="#171512">4 × 6 IN</text>
+            <!-- riso offset ghost -->
+            <circle cx="204" cy="258" r="118" fill="none" stroke="#14707e" stroke-width="11" stroke-dasharray="560 182" transform="rotate(-38 204 258)" opacity=".55"/>
+            <circle cx="200" cy="254" r="118" fill="none" stroke="#171512" stroke-width="11" stroke-dasharray="560 182" transform="rotate(-38 200 254)"/>
+            <path d="M200 136 A118 118 0 0 1 302 313 L200 254 Z" fill="#e8a33d" opacity=".92"/>
+            <circle cx="200" cy="254" r="34" fill="#f4f0e6"/>
+            <circle cx="200" cy="254" r="34" fill="none" stroke="#171512" stroke-width="2.5"/>
+            <circle cx="200" cy="254" r="7" fill="#d92b35"/>
+            <polyline points="74,372 138,318 186,340 248,272 326,300" fill="none" stroke="#171512" stroke-width="3"/>
+            <polyline points="77,375 141,321 189,343 251,275 329,303" fill="none" stroke="#14707e" stroke-width="1.6" opacity=".6"/>
+            <g fill="#f4f0e6" stroke="#171512" stroke-width="2.4">
+              <circle cx="74" cy="372" r="6"/><circle cx="138" cy="318" r="6"/><circle cx="248" cy="272" r="6"/><circle cx="326" cy="300" r="6"/>
+            </g>
+            <g font-family="IBM Plex Mono,monospace" font-size="9" fill="#171512" opacity=".75">
+              <text x="62" y="394">01</text><text x="128" y="306">02</text><text x="258" y="262">03</text><text x="320" y="322">04</text>
+            </g>
+            <g>
+              <rect x="86" y="438" width="13" height="52" fill="#171512"/>
+              <rect x="108" y="420" width="13" height="70" fill="#14707e"/>
+              <rect x="130" y="446" width="13" height="44" fill="#171512"/>
+              <rect x="152" y="406" width="13" height="84" fill="#e8a33d"/>
+              <rect x="174" y="430" width="13" height="60" fill="#171512"/>
+              <rect x="196" y="452" width="13" height="38" fill="#d92b35"/>
+              <rect x="218" y="414" width="13" height="76" fill="#171512"/>
+              <rect x="240" y="442" width="13" height="48" fill="#14707e"/>
+              <rect x="262" y="426" width="13" height="64" fill="#171512"/>
+              <rect x="284" y="456" width="13" height="34" fill="#171512" opacity=".45"/>
+            </g>
+            <line x1="72" y1="490" x2="328" y2="490" stroke="#171512" stroke-width="2"/>
+            <text x="48" y="540" font-family="IBM Plex Mono,monospace" font-size="10" letter-spacing="3" fill="#171512">POWDER — EXTRACTED, NOT COPIED</text>
+            <text x="48" y="562" font-family="IBM Plex Mono,monospace" font-size="9" letter-spacing="2" fill="#171512" opacity=".62">GEOMETRY / MODULE / NEGATIVE SPACE</text>
+            <circle cx="340" cy="548" r="10" fill="none" stroke="#d92b35" stroke-width="2.4"/>
+            <circle cx="340" cy="548" r="2.6" fill="#d92b35"/>
+          </svg>
+        </div>
+        <p class="geo-side right"><b>Only the new<br>symbol is made</b><br>Regular postcard<br>4 × 6 in · 2:3</p>
+      </div>
+      <div class="style-meta">
+        <div class="row"><h3>Geometry Symbol Postcard</h3><span class="no">09 / ChatGPT prompt, fixed</span></div>
+        <p>Your ChatGPT geometry prompt, with your two fixes locked in: <b>no two parts together</b> — you upload the original, Muse produces <b>only the new abstract symbol</b>, never a photo-plus-symbol split — and the canvas is a <b>regular 4 × 6 in postcard</b> (1200 × 1800 at 300 dpi). The subject's contour, structure and posture get compressed into one restrained mark: geometric modules, fine lines, arcs, grid, nodes, negative space, colors extracted from the photo, risograph grain and slight print misregistration on warm white. Text stays tiny index notation, never a headline. It is in the maker above and in every future all-styles batch. <b>Best upload:</b> anything with a strong silhouette or structure.</p>
+        <span class="verdict">Ethan · Added Dec 23 · Symbol only · Postcard size</span> <button class="chip use" type="button">Brief this one</button>
+        <details class="prompt-box">
+          <summary>Fixed prompt · Symbol only · Postcard size</summary>
+          <p class="geo-prompt" id="geoPrompt">請根據我上傳的原始照片，只製作一張全新的抽象幾何符號明信片。不要把原照片放進成品，不要上下分半，不要做成照片＋符號的兩部分拼貼；我已經有原圖，你只需要產出新創作的那一部分。
+
+尺寸：一般明信片尺寸，直式 4 × 6 英吋（2:3），300 dpi 輸出 1200 × 1800 px。整張明信片就是抽象符號本身。
+
+從照片提取核心識別資訊：主體輪廓、結構、姿態、敘事關係，不復刻完整物件形象，壓縮成可識別的抽象視覺標識。運用幾何解構、模組化形態、線條結構、負空間、符號化手法，做成高端品牌標識、實驗設計系統裡的核心符號。
+
+抓核心氣質而非細碎細節，保證極簡圖形仍能關聯原圖物件。視覺風格：post-digital graphic design、deconstructed Swiss design、generative symbol system、diagrammatic abstraction。
+
+使用幾何模組、細線條、圓弧軌跡、網格、微型符號、編號邏輯、抽象節點搭建系統化符號。追求秩序 × 誤差、精密 × 手工痕跡、數位 × 類比、理性 × 情緒的對沖感，以最少元素塑造強識別度，拒絕繁複。
+
+構圖高度克制，主體符號為唯一視覺焦點，置中或微偏移，大面積留白透氣。禁止堆砌多圖示、做成資訊圖表，對標藝術機構、建築事務所、實驗品牌、高端品牌的核心視覺標識。
+
+文字僅作為系統元件，不做主標題；可搭配極小的編號、字母、短句，和符號形成索引關聯，字體精細克制，呈現檔案、實驗刊物式的標註感。
+
+色彩從原圖提取標誌性色調，重構為品牌色彩體系。少量高識別色作為功能編碼，如青綠、藍、洋紅、橙，搭配灰白、暖白底色形成對比；色彩是系統標記而非裝飾，避開雜亂配色、廉價霓虹、流水線商業漸層。
+
+材質融合：xerox texture、risograph grain、print registration error、scanner noise、subtle paper texture。增加微弱印刷錯位、顆粒、掃描雜訊、邊緣不完美感，賦予數位符號實體印刷質感。
+
+最終目標是從照片萃取獨立自洽的視覺基因：克制精簡、帶有文化記憶與系統美學的抽象 Logo。</p>
+          <button class="chip" type="button" id="copyGeoPrompt">Copy prompt</button>
+        </details>
+      </div>
+    </article>
+
+    <!-- 7 Split -->
+    <article class="style wide" data-style="Split">
+      <div class="scene split-scene">
+        <img class="ph" src="assets/city.jpg" alt="Rainy city street, left half of a split poster" loading="lazy">
+        <img class="ph b" src="assets/surfer.jpg" alt="Surfer at sunset, right half of a split poster" loading="lazy">
+        <span class="seam" aria-hidden="true"></span>
+        <div class="shade"></div>
+        <span class="cap" style="top:1rem;left:1.1rem">Two worlds, one cut</span>
+        <span class="big" style="left:1rem;bottom:.55rem">Night / Heat</span>
+      </div>
+      <div class="style-meta">
+        <div class="row"><h3>Split</h3><span class="no">07 / Diagonal</span></div>
+        <p>One diagonal cut, two treatments of the same subject — wide scene against tight detail, cool against hot. <b>Best upload:</b> anything with texture worth zooming into. <b>Title:</b> two words, one per side.</p>
+        <span class="verdict">Ethan · Pizza: very nice</span> <button class="chip use" type="button">Brief this one</button>
+      </div>
+    </article>
+
+    <!-- 10 Fluted Glass §20 · new Dec 25 -->
+    <article class="style" data-style="Fluted Glass">
+      <div class="scene poster" data-full="assets/dec25-20-fluted-glass.webp" data-cap="10 · Fluted Glass §20 — Dragonfruit sample, Dec 25 · Ethan: unjudged" role="button" tabindex="0" aria-label="Enlarge Fluted Glass dragonfruit poster">
+        <img class="ph" src="assets/dec25-20-fluted-glass.webp" alt="Fluted Glass poster: a halved dragonfruit with magenta skin and seeded white pulp seen through vertical reeded glass ribs on deep teal, thin serif DRAGONFRUIT title sharp along the bottom" loading="lazy">
+        <span class="cap" style="top:1rem;left:1.1rem">New · Dec 25 · Tap to enlarge</span>
+      </div>
+      <div class="style-meta">
+        <div class="row"><h3>Fluted Glass</h3><span class="no">10 / §20</span></div>
+        <p>The whole photo sits behind reeded glass — 40–50 vertical ribs, each one a tiny lens, so the subject's contour steps sideways at every rib while the type stays razor sharp <b>on top</b> of the glass. Deep field color sampled from the subject, thin Didot-style serif title along the bottom, tiny fact lines in the corners. Honest flaw in this sample: the top-left microtext picked up slight rib distortion — the recipe now forbids ribs over any type. <b>Best upload:</b> one bold subject with interior texture — fruit, flower, product. <b>Title:</b> one word, thin serif.</p>
+        <span class="verdict dim">Ethan · Dec 25 sample: unjudged</span> <button class="chip use" type="button">Brief this one</button>
+        <details class="prompt-box">
+          <summary>Master prompt §20 · Copy-paste</summary>
+          <p>From <b style="color:var(--cream)">poster-20-25-master-prompt.md</b> §1.8 — the full technical recipe another Muse can run cold. Replace the bracketed parts; keep the physical description.</p>
+          <p class="geo-prompt" id="flutedPrompt">Finish-level editorial poster, vertical 4:5, photorealistic. One [SUBJECT, e.g. halved dragonfruit with magenta skin, white pulp, black seeds] cropped huge, filling 75% of frame width, right of center, right edge cropped by frame, interior texture in sharp detail, glossy directional light, wet highlights, deep shadow side. Background is a deep [FIELD COLOR sampled from subject, e.g. teal] flat field, darker at edges, left third mostly empty. The entire photo — subject and background — is seen through fluted reeded glass: 40-50 perfectly vertical ribs full height, each rib a tiny lens, image sliced into vertical strips, subject contour stepping sideways at every rib boundary, thin bright highlight line on each rib edge and dark groove beside it, slight blur at rib edges, subject still instantly recognizable, seed/petal detail visible inside strips. Typography sits ON TOP of the glass, completely sharp, no ribs over text: bottom full-width title &quot;[TITLE]&quot; in thin high-contrast Didot-style serif, white, cap height 11% of poster, tight tracking, baseline near bottom edge; above title left, tiny letterspaced sans uppercase &quot;[LATIN OR ORIGIN]&quot;; top-left tiny letterspaced sans uppercase 3-line fact &quot;[FACT LINE 1 / LINE 2 / LINE 3]&quot;; top-right thin serif number &quot;01&quot;. Fine matte print grain over photo only. Museum poster, cinematic, no cartoon, no gradient, no extra props, no watermark, correct spelling on all text.
+
+Negative: horizontal ribs, frosted glass blur, stripes without refraction, distorted text, warped letters, bold font, sans-serif title, cartoon, illustration, plastic render, neon, gradient background, gibberish text, watermark, border, extra objects</p>
+          <button class="chip copy-prompt" type="button" data-target="flutedPrompt">Copy prompt</button>
+        </details>
+      </div>
+    </article>
+
+    <!-- 11 Brutalist Type-Weight §24 · new Dec 25 -->
+    <article class="style" data-style="Brutalist Type-Weight">
+      <div class="scene poster" data-full="assets/dec25-24-brutalist.webp" data-cap="11 · Brutalist Type-Weight §24 — Night Vision owl v2, Dec 25 · Ethan: good, detail/texture improved" role="button" tabindex="0" aria-label="Enlarge Brutalist Night Vision owl poster">
+        <img class="ph" src="assets/dec25-24-brutalist.webp" alt="Brutalist poster: harsh black-and-white barn owl face beside huge stacked NIGHT VISION type on loud yellow, with a type-weight specimen row, barcode, spec boxes and grain" loading="lazy">
+        <span class="cap" style="top:1rem;left:1.1rem">New · Dec 25 · v2 · Tap to enlarge</span>
+      </div>
+      <div class="style-meta">
+        <div class="row"><h3>Brutalist Type-Weight</h3><span class="no">11 / §24</span></div>
+        <p>Harsh black-and-white subject against one loud flat color, huge stacked type, and the same letter repeated thin-to-black as a weight specimen. Barcode, spec boxes, registration marks, heavy print grain — the poster argues with itself and wins. This is <b>v2</b>: you asked for more detail and texture, so feather barbs, both eyes with catchlights, halftone and ink grain went up, and the empty yellow got filled. <b>Best upload:</b> a face, animal or object with real surface texture. <b>Title:</b> two stacked words.</p>
+        <span class="verdict">Ethan · Good · v2 detail/texture up</span> <button class="chip use" type="button">Brief this one</button>
+      </div>
+    </article>
+
+    <!-- 12 Subject in Letters §25 · new Dec 25, liked a lot -->
+    <article class="style" data-style="Subject in Letters (Jump Style)">
+      <div class="scene poster jump" data-full="assets/dec25-25-jump-frog.webp" data-cap="12 · Subject in Letters §25 — JUMP glass frog, Dec 25 · Ethan: liked it a lot" role="button" tabindex="0" aria-label="Enlarge Subject in Letters JUMP frog poster">
+        <img class="ph" src="assets/dec25-25-jump-frog.webp" alt="Subject in Letters poster: a translucent emerald glass frog climbing through huge fat halftone JUMP letters on near-black green, with a smaller outline frog specimen repeated underneath" loading="lazy">
+        <span class="cap" style="top:1rem;left:1.1rem">New · Dec 25 · Liked a lot</span>
+      </div>
+      <div class="style-meta">
+        <div class="row"><h3>Subject in Letters</h3><span class="no">12 / §25</span></div>
+        <p>Your favorite of the new batch — say <b>“jump style”</b> and Muse knows. Fat rounded letters fill the top of the poster, the subject lives <b>inside</b> them — limbs crossing letter edges, a foot tucked into a counter — then repeats underneath as a quiet outline specimen. Halftone inside the letters and fading through the dark background, colors from the subject, one hue family. Honest note: these letters read a touch inflated-jelly next to flat print; the recipe pushes texture and detail so it never lands as a toy. <b>Best upload:</b> an animal or object that can grip, climb or sprawl. <b>Title:</b> one short word, four letters is perfect.</p>
+        <span class="verdict liked">Ethan · Liked it a lot · “Jump style”</span> <button class="chip use" type="button">Brief this one</button>
+        <details class="prompt-box">
+          <summary>Master prompt §25 · Copy-paste</summary>
+          <p>From <b style="color:var(--cream)">poster-20-25-master-prompt.md</b> §2.10 — ratios, limb-in-counter rule, halftone layers and the toy-fail test, written so another Muse hits this level cold. Replace the bracketed parts; keep the physical description.</p>
+          <p class="geo-prompt" id="jumpPrompt">Finish-level editorial poster, vertical 2:3, photorealistic macro, dark stage. Background near-black [HUE, e.g. deep green], faint radial glow of same hue behind center, black corners. Huge title word &quot;[WORD, 4 letters]&quot; stacked two letters over two letters, filling top 60% of poster, ultra-bold fat rounded display letters, inflated gel volume, stroke very thick, rounded terminals, letters touching, line spacing tight, letter fill vertical gradient light [LIGHT HUE] at top to saturated [MID HUE] to deep [DARK HUE] at bottom, fine halftone dot screen texture inside letters, soft white rim highlight on letter top edges, deep soft drop shadow behind letters. One photorealistic translucent glass [SUBJECT, e.g. emerald tree frog] enlarged over the center of the letters, diagonal dynamic pose, limbs spread wide crossing letter edges and counters, toe pads gripping letterforms, one foot tucked into a letter counter, macro detail: [eye catchlight and iris texture, condensation droplets, veins, internal glass refraction, specular streaks], subject color same hue family as letters, contact shadows where limbs touch letters, letters still readable. Below the title, same [SUBJECT] repeated smaller, centered, symmetrical top view, thin luminous outline glass specimen with internal structure lines, translucent, quiet, faint glow beneath. Halftone dot field in background fading away from subject, dots larger and denser at bottom corners, sparse at top. Tiny letterspaced sans uppercase microtext top-center &quot;NO. 18&quot; and bottom-center &quot;OBJECT SERIES / STAINED GLASS&quot;, sharp white. Fine print grain. Museum poster, cinematic top light, no cartoon, no toy, no plastic, no extra animals, no watermark, correct spelling.
+
+Negative: cartoon, toy figurine, plastic, clay render, flat vector letters, thin font, serif, balloon candy letters, chrome, sticker cutout, white halo, missing specimen, sparkles, bokeh, rainbow gradient, busy background, gibberish text, watermark, extra animals</p>
+          <button class="chip copy-prompt" type="button" data-target="jumpPrompt">Copy prompt</button>
+        </details>
+      </div>
+    </article>
+
+    <!-- 13 Sports Micrographics §26 · new Dec 25 -->
+    <article class="style" data-style="Sports Micrographics">
+      <div class="scene poster" data-full="assets/dec25-26-sports.webp" data-cap="13 · Sports Micrographics §26 — 100 Metres sample, Dec 25 · Ethan: unjudged" role="button" tabindex="0" aria-label="Enlarge Sports Micrographics 100 Metres poster">
+        <img class="ph" src="assets/dec25-26-sports.webp" alt="Sports Micrographics poster: a sprinter sharp in the starting blocks against an emerald motion-blurred track, giant 100 METRES type, spec table, barcode and coordinate micrographics" loading="lazy">
+        <span class="cap" style="top:1rem;left:1.1rem">New · Dec 25 · Tap to enlarge</span>
+      </div>
+      <div class="style-meta">
+        <div class="row"><h3>Sports Micrographics</h3><span class="no">13 / §26</span></div>
+        <p>The athlete stays tack sharp while the world streaks past — then a layer of tiny technical graphics does the talking: spec table, barcode, coordinates, callout lines to the spike and the block, one giant number. Single-color grade, emerald here, sampled from the scene. Honest flaw in this sample: the coordinates were invented; the recipe now says real numbers or none. <b>Best upload:</b> sport, speed, anything mid-action. <b>Title:</b> a number plus one word.</p>
+        <span class="verdict dim">Ethan · Dec 25 sample: unjudged</span> <button class="chip use" type="button">Brief this one</button>
+      </div>
+    </article>
+  </div>
+</section>
+
+<!-- BRIEF -->
+<div class="brief" id="brief">
+  <div class="brief-inner">
+    <div class="sec-head"><h2>Build your <em>brief</em></h2><span class="mono">Default: poster styles + geometry postcard · Minecraft on request · Copy · Paste in chat</span></div>
+    <div class="brief-grid">
+      <div>
+        <div class="field">
+          <label>Style</label>
+          <div class="chips" id="styleChips"></div>
+        </div>
+        <div class="field">
+          <label for="titleInput">Title word <span style="text-transform:none;letter-spacing:0">(leave empty = Muse picks)</span></label>
+          <input class="title-input" id="titleInput" type="text" placeholder="POWDER" maxlength="18" autocomplete="off">
+        </div>
+        <div class="field" style="margin-bottom:0">
+          <label>Finish</label>
+          <div class="chips" id="finishChips">
+            <button class="chip on" type="button" data-finish="halftone press finish">Halftone press</button>
+            <button class="chip" type="button" data-finish="clean cinematic finish">Clean cinematic</button>
+            <button class="chip" type="button" data-finish="heavy grain, film finish">Heavy grain</button>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="brief-card">
+          <span class="mono">Your message for the Poster Studio chat</span>
+          <p class="brief-text" id="briefText"></p>
+          <button class="copy-btn" type="button" id="copyBrief">Copy brief</button>
+        </div>
+        <p class="brief-note">Then open the <b style="color:var(--cream)">Poster Studio chat</b>, attach your photo, paste this, send. That is the whole workflow.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- GALLERY + QUALITY -->
+<section id="gallery">
+  <div class="sec-head"><h2>Your <em>gallery</em></h2><span class="mono">Margherita Dec 23 · New styles Dec 25</span></div>
+  <div class="gallery-source">
+      <img src="assets/pizza-1-scene-first.webp" alt="Ethan's original margherita pizza photo">
+      <p><b>First test: margherita pizza, Dec 23.</b> One upload, seven posters. Scene-First, Text Outside Frame, Marquee and Split: <b>very nice</b>. Focus-Blur: <b>nice</b>. Dormant-Awake came out burnt and toy-like — Ethan deleted that skill, so it is out of the library. The smoked-glass redo hangs here as history only. Halftone is still unjudged. Tap any poster to see it big.</p>
+    </div>
+    <div class="gallery-grid">
+      <button class="poster-card" type="button" data-full="assets/pizza-1-scene-first.webp" data-cap="01 · Scene-First — Margherita, Ethan: Very nice">
+        <span class="frame2" style="display:block"><img src="assets/pizza-1-scene-first.webp" alt="Margherita pizza poster, 01 · Scene-First style" loading="lazy"></span>
+        <span class="meta"><b>01 · Scene-First</b><span>Very nice</span></span>
+      </button>
+      <button class="poster-card" type="button" data-full="assets/pizza-2-outside-frame.webp" data-cap="02 · Text Outside Frame — Margherita, Ethan: Very nice">
+        <span class="frame2" style="display:block"><img src="assets/pizza-2-outside-frame.webp" alt="Margherita pizza poster, 02 · Text Outside Frame style" loading="lazy"></span>
+        <span class="meta"><b>02 · Text Outside Frame</b><span>Very nice</span></span>
+      </button>
+      <button class="poster-card" type="button" data-full="assets/pizza-3-halftone.webp" data-cap="03 · Halftone — Margherita, Ethan: Unjudged">
+        <span class="frame2" style="display:block"><img src="assets/pizza-3-halftone.webp" alt="Margherita pizza poster, 03 · Halftone style" loading="lazy"></span>
+        <span class="meta"><b>03 · Halftone</b><span>Unjudged</span></span>
+      </button>
+      <button class="poster-card" type="button" data-full="assets/pizza-4-dormant-awake.webp" data-cap="04 · Dormant-Awake redo — skill deleted by Ethan, history only">
+        <span class="frame2" style="display:block"><img src="assets/pizza-4-dormant-awake.webp" alt="Margherita pizza poster, 04 · Dormant → Awake style" loading="lazy"></span>
+        <span class="meta"><b>04 · Dormant → Awake</b><span>Skill deleted · History</span></span>
+      </button>
+      <button class="poster-card" type="button" data-full="assets/pizza-5-focus-blur.webp" data-cap="05 · Focus-Blur — Margherita, Ethan: Nice">
+        <span class="frame2" style="display:block"><img src="assets/pizza-5-focus-blur.webp" alt="Margherita pizza poster, 05 · Focus-Blur style" loading="lazy"></span>
+        <span class="meta"><b>05 · Focus-Blur</b><span>Nice</span></span>
+      </button>
+      <button class="poster-card" type="button" data-full="assets/pizza-6-marquee.webp" data-cap="06 · Marquee — Margherita, Ethan: Very nice">
+        <span class="frame2" style="display:block"><img src="assets/pizza-6-marquee.webp" alt="Margherita pizza poster, 06 · Marquee style" loading="lazy"></span>
+        <span class="meta"><b>06 · Marquee</b><span>Very nice</span></span>
+      </button>
+      <button class="poster-card" type="button" data-full="assets/pizza-7-split.webp" data-cap="07 · Split — Margherita, Ethan: Very nice">
+        <span class="frame2" style="display:block"><img src="assets/pizza-7-split.webp" alt="Margherita pizza poster, 07 · Split style" loading="lazy"></span>
+        <span class="meta"><b>07 · Split</b><span>Very nice</span></span>
+      </button>
+      <button class="poster-card rejected" type="button" data-full="assets/pizza-4-dormant-rejected.webp" data-cap="04 · Dormant v1 — rejected, burnt and toy-like">
+        <span class="frame2" style="display:block"><img src="assets/pizza-4-dormant-rejected.webp" alt="Rejected first Dormant-Awake pizza poster" loading="lazy"></span>
+        <span class="meta"><b>04 · Dormant v1</b><span>Rejected · Redone above</span></span>
+      </button>
+    </div>
+
+    <div class="gallery-sub"><h3>New styles <em>Dec 25</em></h3><span class="mono">04 finish-level samples · §20 §24 §25 §26</span></div>
+    <p class="gallery-note">Learned from your Instagram reels, executed at finish level the same day. <b>§25 Subject in Letters (JUMP frog): you liked it a lot</b> — trigger is “jump style”. <b>§24 Brutalist:</b> good, then redone as v2 with detail and texture pushed up. <b>§20 Fluted Glass</b> and <b>§26 Sports Micrographics</b> are still unjudged. The §20/§25 master prompts live in their style cards above, so another Muse can reproduce the level cold.</p>
+    <div class="gallery-grid">
+      <button class="poster-card" type="button" data-full="assets/dec25-25-jump-frog.webp" data-cap="12 · Subject in Letters §25 — JUMP frog, Ethan: liked it a lot">
+        <span class="frame2" style="display:block"><img src="assets/dec25-25-jump-frog.webp" alt="JUMP glass frog poster, Subject in Letters style" loading="lazy" style="aspect-ratio:2/3"></span>
+        <span class="meta"><b>12 · Subject in Letters</b><span>Liked a lot</span></span>
+      </button>
+      <button class="poster-card" type="button" data-full="assets/dec25-24-brutalist.webp" data-cap="11 · Brutalist §24 — Night Vision owl v2, Ethan: good, detail/texture improved">
+        <span class="frame2" style="display:block"><img src="assets/dec25-24-brutalist.webp" alt="Night Vision owl brutalist poster, v2" loading="lazy"></span>
+        <span class="meta"><b>11 · Brutalist v2</b><span>Good · Texture up</span></span>
+      </button>
+      <button class="poster-card" type="button" data-full="assets/dec25-20-fluted-glass.webp" data-cap="10 · Fluted Glass §20 — Dragonfruit, Ethan: unjudged">
+        <span class="frame2" style="display:block"><img src="assets/dec25-20-fluted-glass.webp" alt="Dragonfruit fluted glass poster" loading="lazy"></span>
+        <span class="meta"><b>10 · Fluted Glass</b><span>Unjudged</span></span>
+      </button>
+      <button class="poster-card" type="button" data-full="assets/dec25-26-sports.webp" data-cap="13 · Sports Micrographics §26 — 100 Metres, Ethan: unjudged">
+        <span class="frame2" style="display:block"><img src="assets/dec25-26-sports.webp" alt="100 Metres sports micrographics poster" loading="lazy"></span>
+        <span class="meta"><b>13 · Sports Micrographics</b><span>Unjudged</span></span>
+      </button>
+    </div>
+    <div class="rules">
+      <div><span class="mono">Standing rule 01</span><p><b>Every upload gets all poster styles — the four new Dec 25 styles (§20 Fluted Glass, §24 Brutalist, §25 Subject in Letters, §26 Sports Micrographics) and the Geometry Symbol Postcard included.</b> You never pick one up front — Muse makes the full set at finish level and you judge which wins. For Geometry, you upload the original and Muse produces <b>only the new abstract symbol</b> as a regular 4 × 6 postcard — never the photo and symbol joined as two halves. <b>Minecraft Background stays in this Space and is not made in chat unless you explicitly tell Muse to</b> — it is not commonly useful, so it is out of the default batch. Want it? Upload and say Minecraft.</p></div>
+      <div><span class="mono">Standing rule 02</span><p><b>New poster reels get learned here.</b> Send Threads or Instagram poster videos to the Poster Studio chat and they join the toolbox as new styles.</p></div>
+    </div>
+    <div class="quality">
+    <div><span class="mono">Photographic</span><p>Real photo subject, real light and texture. No flat shapes pretending to be a scene.</p></div>
+    <div><span class="mono">Colors from the photo</span><p>The palette is sampled from your image. No invented brand colors next to it.</p></div>
+    <div><span class="mono">Subject in front</span><p>The cut-out subject overlaps the huge title. Letters tuck behind, never sit on top.</p></div>
+    <div><span class="mono">Print finish</span><p>Halftone, grain, one display font. The last 10% is what makes it feel finished.</p></div>
+  </div>
+</section>
+
+<footer>
+  <span class="mono">Poster Studio<br>Upload here · Download finished · Judge the rest</span>
+  <span class="serif">send the photo, i'll make it a poster</span>
+</footer>
+
+<div class="lightbox" id="lightbox" role="dialog" aria-label="Poster enlarged">
+  <img id="lightboxImg" alt="Enlarged poster">
+  <span class="mono" id="lightboxCap"></span>
+  <button class="chip" type="button" id="lightboxClose">Close</button>
+</div>
+<script>
+(function(){
+  "use strict";
+  var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /* marquee (§11: doubled track, translateX -50%, linear) */
+  function fillMarquee(el, items, cls){
+    var group = '<div class="marquee-group">' + items.map(function(t,i){
+      return '<span class="'+(i%2?cls:'')+'">'+t+'</span><i>·</i>';
+    }).join("") + "</div>";
+    el.innerHTML = group + group.replace('marquee-group','marquee-group" aria-hidden="true');
+  }
+  fillMarquee(document.getElementById("marqueeTrack"),
+    ["Subject in Letters — jump style","Fluted Glass","Brutalist Type-Weight","Sports Micrographics","Scene-First Hero","Text Outside Frame","Halftone Print","Focus-Blur","Marquee Identity","Geometry Symbol Postcard","Minecraft Background — opt-in","Split","Poster styles, every upload"], "alt");
+  fillMarquee(document.getElementById("sceneMarquee"),
+    ["Live","One Night","Red Dress","On Stage","Encore"], "");
+
+  /* steps scroll */
+  document.querySelectorAll(".step").forEach(function(b){
+    b.addEventListener("click",function(){
+      var t=document.querySelector(b.getAttribute("data-goto"));
+      if(t) t.scrollIntoView({behavior:reduced?"auto":"smooth"});
+    });
+  });
+
+  /* focus-blur scrub (§9: blur 12px, continuous, rAF) */
+  var fScene=document.getElementById("focusScene"),
+      fImg=document.getElementById("focusImg"),
+      fFill=document.getElementById("focusLineFill"), ticking=false;
+  function focusUpdate(){
+    ticking=false;
+    if(reduced){ fImg.style.filter="none"; fFill.style.transform="scaleX(1)"; return; }
+    var r=fScene.getBoundingClientRect(), vh=window.innerHeight;
+    var center=r.top+r.height/2;
+    var f=Math.max(0,Math.min(1,1-Math.abs(center-vh/2)/(0.62*vh)));
+    var e=f*f*(3-2*f);
+    fImg.style.filter="blur("+((1-e)*12).toFixed(2)+"px) brightness("+(0.72+e*0.28).toFixed(3)+")";
+    fImg.style.transform="scale("+(1.06-e*0.06).toFixed(4)+")";
+    fFill.style.transform="scaleX("+e.toFixed(3)+")";
+  }
+  window.addEventListener("scroll",function(){
+    if(!ticking){ ticking=true; requestAnimationFrame(focusUpdate); }
+  },{passive:true});
+  window.addEventListener("resize",focusUpdate);
+  focusUpdate();
+
+  /* halftone toggle */
+  var printScene=document.getElementById("printScene"),
+      htBtn=document.getElementById("halftoneToggle");
+  htBtn.addEventListener("click",function(){
+    var off=printScene.classList.toggle("off");
+    htBtn.textContent=off?"Halftone off":"Halftone on";
+    htBtn.classList.toggle("on",!off);
+    htBtn.setAttribute("aria-pressed",String(!off));
+  });
+
+  /* minecraft before/after slider */
+  var mcScene=document.getElementById("mcScene"), mcAfter=document.getElementById("mcAfter"),
+      mcSeam=document.getElementById("mcSeam"), mcRange=document.getElementById("mcRange");
+  function mcUpdate(v){
+    v=Math.max(0,Math.min(100,v));
+    mcRange.value=v;
+    mcAfter.style.clipPath="inset(0 "+(100-v)+"% 0 0)";
+    mcSeam.style.left=v+"%";
+  }
+  mcRange.addEventListener("input",function(){mcUpdate(Number(mcRange.value))});
+  var mcDragging=false;
+  function mcFromEvent(e){
+    var r=mcScene.getBoundingClientRect();
+    mcUpdate(((e.clientX-r.left)/r.width)*100);
+  }
+  mcScene.addEventListener("pointerdown",function(e){
+    if(e.target===mcRange) return;
+    mcDragging=true; mcScene.setPointerCapture(e.pointerId); mcFromEvent(e);
+  });
+  mcScene.addEventListener("pointermove",function(e){ if(mcDragging) mcFromEvent(e); });
+  mcScene.addEventListener("pointerup",function(){mcDragging=false});
+  mcScene.addEventListener("pointercancel",function(){mcDragging=false});
+  mcUpdate(68);
+
+  /* brief builder */
+  var STYLES=["All poster styles","Scene-First Hero","Text Outside Frame","Halftone Print","Focus-Blur","Marquee Identity","Split","Fluted Glass","Brutalist Type-Weight","Subject in Letters (Jump Style)","Sports Micrographics","Geometry Symbol Postcard","Minecraft Background"];
+  var MC_PROMPT="Keep the human subject 100 percent photorealistic and untouched. No pixel filter, no stylization, no lighting remap on skin. Preserve exact facial detail, pores, fabric weave, hair strands, natural shadows. Expression and posture remain identical. Rebuild the background as a structurally accurate Minecraft voxel replica of the original location. Do not reinterpret. Match the exact layout, spacing, depth, and geometry from the reference image. If there is a path, replicate its exact curve and width using gravel or dirt blocks. If there are trees, match trunk positions, height ratios, canopy spread using appropriate log and leaf blocks. If there are buildings, recreate their silhouette, window placement, roof angle using Minecraft block geometry. If there are rocks, benches, fences, signs, convert them into block equivalents but maintain their exact position and proportion relative to the subject. Perspective must match the original photo perfectly. Horizon line, camera height, focal distance, framing, subject scale all identical. Any object physically touching the subject must convert into Minecraft logic.";
+  var state={style:STYLES[0], finish:"halftone press finish"};
+  var chipsEl=document.getElementById("styleChips"),
+      titleInput=document.getElementById("titleInput"),
+      briefText=document.getElementById("briefText");
+  function renderBrief(){
+    if(state.style==="Minecraft Background"){
+      briefText.innerHTML="Make a <b>Minecraft Background</b> from this photo — the fun version, no title text.\n\n"+MC_PROMPT;
+      return;
+    }
+    if(state.style==="Geometry Symbol Postcard"){
+      var geoTitle=titleInput.value.trim().replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+      var geoIndex=geoTitle? '\n\nTiny index text only (not a headline): "'+geoTitle.toUpperCase()+'".' : "";
+      briefText.innerHTML="Make a <b>Geometry Symbol Postcard</b> from this photo. Symbol only — do not put the original photo in the result, no two-part split. Regular postcard size, portrait 4 × 6 in.\n\n"+
+        document.getElementById("geoPrompt").textContent.trim().replace(/&/g,"&amp;").replace(/</g,"&lt;")+geoIndex;
+      return;
+    }
+    var title=titleInput.value.trim().replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+    var titleLine=title? 'Title: "'+title.toUpperCase()+'".' : "Title: you pick one word from the photo.";
+    var ask = state.style==="All poster styles"
+      ? "Make posters from this photo in <b>all poster styles</b>, finish level, so I can judge which wins. Include the four new Dec 25 styles (<b>§20 Fluted Glass, §24 Brutalist, §25 Subject in Letters, §26 Sports Micrographics</b>) and the <b>Geometry Symbol Postcard</b>: symbol only, regular 4 × 6 in postcard, do not join it with the original photo as two parts. Do <b>not</b> include Minecraft Background — only make that if I explicitly ask for it."
+      : "Make a poster from this photo.\nStyle: <b>"+state.style+"</b>.";
+    var NOTES={
+      "Fluted Glass":"\n§20 recipe: 40-50 vertical ribs refracting subject and background, thin serif title sharp on top of the glass, no ribs over any type. Master prompt: poster-20-25-master-prompt.md §1.8 (also in the style card in Poster Studio).",
+      "Brutalist Type-Weight":"\n§24 recipe: harsh B/W subject, one loud flat color, huge stacked type with a thin-to-black weight specimen, barcode and spec boxes, heavy grain. Match the v2 detail/texture bar.",
+      "Subject in Letters (Jump Style)":"\nTrigger: jump style (§25). Fat rounded letters, subject inside/over the letters with a limb in a counter, smaller specimen repeat underneath, halftone fade, colors from the subject. Ethan liked the JUMP frog sample a lot — match that level. Master prompt: poster-20-25-master-prompt.md §2.10 (also in the style card in Poster Studio).",
+      "Sports Micrographics":"\n§26 recipe: subject tack sharp against motion blur, giant number, spec table / barcode / callout micrographics, one-color grade. Real coordinates and numbers only — do not invent them."
+    };
+    briefText.innerHTML=ask+" "+titleLine+
+      "\nFinish: "+state.finish+", colors from the photo, subject in front of the title. Finish level, not a toy version."+(NOTES[state.style]||"");
+  }
+  function selectStyle(name, scroll){
+    state.style=name;
+    chipsEl.querySelectorAll(".chip").forEach(function(c){
+      c.classList.toggle("on",c.getAttribute("data-style")===name);
+    });
+    document.querySelectorAll(".style").forEach(function(s){
+      s.classList.toggle("selected",s.getAttribute("data-style")===name);
+    });
+    var mc=name==="Minecraft Background";
+    var geo=name==="Geometry Symbol Postcard";
+    titleInput.disabled=mc;
+    titleInput.placeholder=mc?"NO TITLE":(geo?"TINY INDEX ONLY":"POWDER");
+    document.querySelectorAll("#finishChips .chip").forEach(function(c){c.disabled=mc||geo});
+    renderBrief();
+    if(scroll) document.getElementById("brief").scrollIntoView({behavior:reduced?"auto":"smooth"});
+  }
+  STYLES.forEach(function(name){
+    var b=document.createElement("button");
+    b.type="button"; b.className="chip"; b.textContent=name.replace("Halftone Print","Halftone Press"); b.setAttribute("data-style",name);
+    b.addEventListener("click",function(){selectStyle(name,false)});
+    chipsEl.appendChild(b);
+  });
+  document.querySelectorAll(".style .use").forEach(function(b){
+    b.addEventListener("click",function(){
+      selectStyle(b.closest(".style").getAttribute("data-style"),true);
+    });
+  });
+  document.getElementById("finishChips").querySelectorAll(".chip").forEach(function(c){
+    c.addEventListener("click",function(){
+      state.finish=c.getAttribute("data-finish");
+      this.parentNode.querySelectorAll(".chip").forEach(function(x){x.classList.toggle("on",x===c)});
+      renderBrief();
+    });
+  });
+  titleInput.addEventListener("input",renderBrief);
+  selectStyle(STYLES[0],false);
+
+  /* gallery lightbox */
+  var lb=document.getElementById("lightbox"), lbImg=document.getElementById("lightboxImg"), lbCap=document.getElementById("lightboxCap");
+  document.querySelectorAll(".scene[data-full]").forEach(function(c){
+    function openScene(){
+      lbImg.src=c.getAttribute("data-full"); lbCap.textContent=c.getAttribute("data-cap");
+      lb.classList.add("open");
+    }
+    c.addEventListener("click",openScene);
+    c.addEventListener("keydown",function(e){
+      if(e.key==="Enter"||e.key===" "){e.preventDefault();openScene();}
+    });
+  });
+  document.querySelectorAll(".poster-card").forEach(function(c){
+    c.addEventListener("click",function(){
+      lbImg.src=c.getAttribute("data-full"); lbCap.textContent=c.getAttribute("data-cap");
+      lb.classList.add("open");
+    });
+  });
+  function closeLb(){ lb.classList.remove("open"); lbImg.removeAttribute("src"); }
+  document.getElementById("lightboxClose").addEventListener("click",closeLb);
+  lb.addEventListener("click",function(e){ if(e.target===lb) closeLb(); });
+  document.addEventListener("keydown",function(e){ if(e.key==="Escape") closeLb(); });
+
+  /* copy with fallback + revert (§3) */
+  function copyText(text,btn,doneLabel,idleLabel){
+    function done(){
+      btn.textContent=doneLabel;
+      btn.classList.add("done");
+      setTimeout(function(){btn.textContent=idleLabel;btn.classList.remove("done")},1800);
+    }
+    function fallback(){
+      var ta=document.createElement("textarea");
+      ta.value=text; ta.style.position="fixed"; ta.style.opacity="0";
+      document.body.appendChild(ta); ta.select();
+      try{document.execCommand("copy");done();}catch(e){btn.textContent="Select the text above to copy";}
+      document.body.removeChild(ta);
+    }
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(done,function(){fallback()});
+    } else fallback();
+  }
+  var copyBtn=document.getElementById("copyBrief");
+  copyBtn.addEventListener("click",function(){
+    copyText(briefText.textContent,copyBtn,"Copied — paste it in the chat","Copy brief");
+  });
+  var copyMcBtn=document.getElementById("copyMcPrompt");
+  copyMcBtn.addEventListener("click",function(){
+    copyText(document.getElementById("mcPrompt").textContent.trim(),copyMcBtn,"Copied — paste it in the chat","Copy prompt");
+  });
+  document.querySelectorAll(".copy-prompt").forEach(function(btn){
+    btn.addEventListener("click",function(){
+      copyText(document.getElementById(btn.getAttribute("data-target")).textContent.trim(),btn,"Copied — paste it in the chat","Copy prompt");
+    });
+  });
+  var copyGeoBtn=document.getElementById("copyGeoPrompt");
+  copyGeoBtn.addEventListener("click",function(){
+    copyText(document.getElementById("geoPrompt").textContent.trim(),copyGeoBtn,"Copied — paste it in the chat","Copy prompt");
+  });
+})();
+</script>
+<script>
+/* ===== Make it here: upload a photo, render all seven poster styles on canvas ===== */
+(function(){
+  "use strict";
+  var W=800,H=1000,CREAM="#f3ead9",INK="#171006";
+  var state={img:null,name:"sample",title:"Powder",second:"first tracks",caption:"one clear morning",
+    place:"top",zoom:1,x:.5,y:.5,finish:.55,accent:"#e8a33d",accentRGB:[232,163,61],
+    palette:["#14707e","#e8a33d","#d92b35"],profile:[.4,.62,.5,.78,.58,.7,.46,.66,.52,.6],seed:7};
+  var wall=document.getElementById("posterWall");
+  var STYLES=[
+    {id:"scene",no:"01",name:"Scene-First Hero"},
+    {id:"outside",no:"02",name:"Text Outside Frame"},
+    {id:"halftone",no:"03",name:"Halftone Print"},
+    {id:"focus",no:"05",name:"Focus — Natural"},
+    {id:"marquee",no:"06",name:"Marquee Identity"},
+    {id:"split",no:"07",name:"Split"},
+    /* geometry: symbol only, regular 4x6in postcard (2:3) — original photo never in it */
+    {id:"geometry",no:"09",name:"Geometry Symbol Postcard",w:600,h:900,postcard:true}
+  ];
+  var cards={};
+  STYLES.forEach(function(s){
+    var wrap=document.createElement("div"); wrap.className="made-poster"+(s.postcard?" postcard":"");
+    var sizeLabel=s.postcard?"1200 × 1800 PNG · 4 × 6 postcard":"1600 × 2000 PNG";
+    wrap.innerHTML='<button class="canvas-wrap" type="button" aria-label="Enlarge poster '+s.no+', '+s.name.replace(" Print"," Press")+'"><canvas width="'+(s.w||800)+'" height="'+(s.h||1000)+'"></canvas></button>'+
+      '<div class="meta"><div><b>'+s.name+'</b><span class="no">'+s.no+' · '+sizeLabel+'</span></div>'+
+      '<button class="dl-btn" type="button">Download</button></div>';
+    wall.appendChild(wrap);
+    cards[s.id]={style:s,canvas:wrap.querySelector("canvas")};
+    wrap.querySelector(".canvas-wrap").addEventListener("click",function(){
+      var lb=document.getElementById("lightbox");
+      document.getElementById("lightboxImg").src=renderExport(s).toDataURL("image/png");
+      document.getElementById("lightboxCap").textContent=s.no+" · "+s.name+" — "+titleText();
+      lb.classList.add("open");
+    });
+    wrap.querySelector(".dl-btn").addEventListener("click",function(){download(s)});
+  });
+
+  function titleText(){return (state.title.trim()||"Poster").toUpperCase()}
+  function secondText(){return state.second.trim()}
+  function captionText(){return state.caption.trim()}
+
+  /* ---- drawing helpers (all in 800x1000 space) ---- */
+  function cover(ctx,x,y,w,h,opt){
+    opt=opt||{}; var img=state.img; if(!img)return;
+    var scale=Math.max(w/img.naturalWidth,h/img.naturalHeight)*state.zoom*(opt.zoomMul||1);
+    var dw=img.naturalWidth*scale,dh=img.naturalHeight*scale;
+    var px=opt.px!=null?opt.px:state.x, py=opt.py!=null?opt.py:state.y;
+    ctx.save();
+    ctx.beginPath();ctx.rect(x,y,w,h);ctx.clip();
+    if(opt.filter)try{ctx.filter=opt.filter}catch(e){}
+    ctx.drawImage(img,x+(w-dw)*px,y+(h-dh)*py,dw,dh);
+    ctx.restore();
+  }
+  function shade(ctx,top,bottom){
+    var g=ctx.createLinearGradient(0,0,0,H);
+    g.addColorStop(0,"rgba(5,4,3,"+top+")");g.addColorStop(.34,"rgba(5,4,3,0)");
+    g.addColorStop(.62,"rgba(5,4,3,0)");g.addColorStop(1,"rgba(5,4,3,"+bottom+")");
+    ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+  }
+  var noise=null;
+  function grain(ctx,alpha){
+    if(alpha<=0)return;
+    if(!noise){
+      noise=document.createElement("canvas");noise.width=256;noise.height=256;
+      var nctx=noise.getContext("2d"),id=nctx.createImageData(256,256);
+      for(var i=0;i<id.data.length;i+=4){var v=Math.random()*255|0;
+        id.data[i]=id.data[i+1]=id.data[i+2]=v;id.data[i+3]=255;}
+      nctx.putImageData(id,0,0);
+    }
+    ctx.save();ctx.globalAlpha=alpha;ctx.globalCompositeOperation="overlay";
+    ctx.fillStyle=ctx.createPattern(noise,"repeat");ctx.fillRect(0,0,W,H);ctx.restore();
+  }
+  function dots(ctx,y0,y1,alpha,dark){
+    if(alpha<=0)return;
+    ctx.save();ctx.beginPath();ctx.rect(0,y0,W,y1-y0);ctx.clip();
+    ctx.fillStyle=dark?"rgba(8,6,5,1)":"rgba(243,234,217,1)";
+    var step=9,r=1.7;
+    for(var yy=y0;yy<y1;yy+=step){
+      var t=(yy-y0)/(y1-y0);
+      ctx.globalAlpha=alpha*t;
+      for(var xx=((yy/step)%2?step/2:0);xx<W;xx+=step){
+        ctx.beginPath();ctx.arc(xx,yy,r*t+.3,0,6.2832);ctx.fill();
+      }
+    }
+    ctx.restore();
+  }
+  function fitSize(ctx,text,maxW,start,font){
+    var size=start;
+    while(size>24){
+      ctx.font=font.replace("{s}",size);
+      if(ctx.measureText(text).width<=maxW)break;
+      size-=6;
+    }
+    return size;
+  }
+  function bigWord(ctx,text,x,y,maxW,align,color,start){
+    text=(text||"").toUpperCase(); if(!text)return 0;
+    var size=fitSize(ctx,text,maxW,start||210,"{s}px Anton, Impact, sans-serif");
+    ctx.save();ctx.font=size+"px Anton, Impact, sans-serif";
+    ctx.textAlign=align||"left";ctx.textBaseline="alphabetic";
+    try{ctx.letterSpacing="1px"}catch(e){}
+    ctx.shadowColor="rgba(0,0,0,.55)";ctx.shadowBlur=34;ctx.shadowOffsetY=6;
+    ctx.fillStyle=color||CREAM;ctx.fillText(text,x,y);ctx.restore();
+    return size;
+  }
+  function serifLine(ctx,text,x,y,align,size){
+    if(!text)return;
+    ctx.save();ctx.font="italic 600 "+(size||52)+"px 'Playfair Display', Georgia, serif";
+    ctx.textAlign=align||"left";ctx.shadowColor="rgba(0,0,0,.7)";ctx.shadowBlur=22;
+    ctx.fillStyle=state.accent;ctx.fillText(text,x,y);ctx.restore();
+  }
+  function caption(ctx,text,x,y,align,color){
+    if(!text)return;
+    ctx.save();ctx.font="500 19px 'IBM Plex Mono', monospace";
+    try{ctx.letterSpacing="4px"}catch(e){}
+    ctx.textAlign=align||"left";ctx.shadowColor="rgba(0,0,0,.8)";ctx.shadowBlur=14;
+    ctx.fillStyle=color||"rgba(243,234,217,.88)";
+    ctx.fillText(text.toUpperCase(),x,y);ctx.restore();
+  }
+  /* big word top and/or bottom — never center (Ethan's Berkeley rule) */
+  function placeTitle(ctx,opt){
+    opt=opt||{}; var m=opt.margin!=null?opt.margin:44, maxW=W-m*2;
+    var topY=opt.topY||196, botY=opt.botY||H-58;
+    if(state.place==="top"||state.place==="both"){
+      var s1=bigWord(ctx,titleText(),m,topY,maxW,"left",opt.color,opt.size);
+      if(state.place==="top"&&secondText())serifLine(ctx,secondText(),W-m,topY+64,"right",54);
+      if(state.place==="both"&&secondText())
+        bigWord(ctx,secondText(),W-m,botY,maxW,"right",state.accent,opt.size);
+      return s1;
+    }
+    if(secondText())serifLine(ctx,secondText(),m,botY-(opt.size?opt.size*.92:150),"left",54);
+    return bigWord(ctx,titleText(),m,botY,maxW,"left",opt.color,opt.size);
+  }
+  function finishPass(ctx){
+    grain(ctx,.05+state.finish*.11);
+  }
+
+  /* ---- the seven styles ---- */
+  var DRAW={
+    scene:function(ctx){
+      cover(ctx,0,0,W,H,{filter:"saturate(1.08) contrast(1.04)"});
+      shade(ctx,.5,.58);
+      dots(ctx,H*.72,H,.34*state.finish,false);
+      placeTitle(ctx,{});
+      caption(ctx,captionText(),46,state.place==="top"?H-44:56,"left");
+      finishPass(ctx);
+    },
+    outside:function(ctx){
+      ctx.fillStyle="#0d0a09";ctx.fillRect(0,0,W,H);
+      var rg=ctx.createRadialGradient(W/2,H*.55,60,W/2,H*.55,640);
+      var a=state.accentRGB;
+      rg.addColorStop(0,"rgba("+a[0]+","+a[1]+","+a[2]+",.20)");rg.addColorStop(1,"rgba(0,0,0,0)");
+      ctx.fillStyle=rg;ctx.fillRect(0,0,W,H);
+      var fx=78,fy=158,fw=W-156,fh=H-316;
+      ctx.save();ctx.shadowColor="rgba(0,0,0,.75)";ctx.shadowBlur=60;ctx.shadowOffsetY=24;
+      ctx.fillStyle="#000";ctx.fillRect(fx,fy,fw,fh);ctx.restore();
+      cover(ctx,fx,fy,fw,fh,{filter:"saturate(1.06) contrast(1.03)"});
+      ctx.strokeStyle="rgba(243,234,217,.55)";ctx.lineWidth=2;ctx.strokeRect(fx,fy,fw,fh);
+      ctx.strokeStyle="rgba(243,234,217,.22)";ctx.lineWidth=1;ctx.strokeRect(fx-12,fy-12,fw+24,fh+24);
+      bigWord(ctx,titleText(),36,fy+52,W-72,"left",CREAM,190);
+      if(secondText())bigWord(ctx,secondText(),W-36,fy+fh+34,W-72,"right",state.accent,190);
+      caption(ctx,captionText(),fx+22,fy+fh-24,"left");
+      finishPass(ctx);
+    },
+    halftone:function(ctx){
+      cover(ctx,0,0,W,H,{filter:"grayscale(1) contrast(1.16) brightness(1.02)"});
+      ctx.save();ctx.globalCompositeOperation="multiply";
+      dots(ctx,0,H,.16+state.finish*.34,true);ctx.restore();
+      shade(ctx,.46,.56);
+      /* misregistration: accent ghost behind the title */
+      var m=44,maxW=W-m*2;
+      var y=state.place==="bottom"?H-58:196;
+      ctx.save();ctx.globalAlpha=.5;
+      bigWord(ctx,titleText(),m+3,y+3,maxW,"left",state.accent,210);
+      ctx.restore();
+      placeTitle(ctx,{});
+      caption(ctx,captionText(),46,state.place==="top"?H-44:56,"left");
+      finishPass(ctx);
+    },
+    focus:function(ctx){
+      /* real camera depth only: soft surround, sharp center, natural color.
+         No orbit line, no nodes, no bokeh, no flare — Ethan: that read as AI. */
+      cover(ctx,0,0,W,H,{zoomMul:1.12,filter:"blur(16px) brightness(.8) saturate(1.02)"});
+      var sharp=document.createElement("canvas");sharp.width=W;sharp.height=H;
+      var sctx=sharp.getContext("2d");
+      cover(sctx,0,0,W,H,{filter:"saturate(1.05) contrast(1.03)"});
+      sctx.globalCompositeOperation="destination-in";
+      var g=sctx.createRadialGradient(W/2,H*.52,H*.1,W/2,H*.52,H*.62);
+      g.addColorStop(0,"rgba(0,0,0,1)");g.addColorStop(.68,"rgba(0,0,0,1)");g.addColorStop(1,"rgba(0,0,0,0)");
+      sctx.fillStyle=g;sctx.fillRect(0,0,W,H);
+      ctx.drawImage(sharp,0,0);
+      var vg=ctx.createRadialGradient(W/2,H/2,H*.34,W/2,H/2,H*.78);
+      vg.addColorStop(0,"rgba(0,0,0,0)");vg.addColorStop(1,"rgba(5,4,3,.5)");
+      ctx.fillStyle=vg;ctx.fillRect(0,0,W,H);
+      shade(ctx,.42,.5);
+      placeTitle(ctx,{});
+      caption(ctx,captionText(),46,state.place==="top"?H-44:56,"left");
+      finishPass(ctx);
+    },
+    marquee:function(ctx){
+      cover(ctx,0,0,W,H,{filter:"saturate(1.07) contrast(1.04)"});
+      shade(ctx,.5,.55);
+      placeTitle(ctx,{});
+      var frags=[titleText(),secondText().toUpperCase(),captionText().toUpperCase()]
+        .filter(function(t){return t});
+      var line=frags.join("  ·  ")+"  ·  ";
+      var bandY=state.place==="bottom"?300:H-300;
+      ctx.save();
+      ctx.fillStyle="rgba(8,6,5,.55)";ctx.fillRect(0,bandY,W,86);
+      ctx.fillStyle="rgba(243,234,217,.4)";ctx.fillRect(0,bandY,W,1.5);ctx.fillRect(0,bandY+84.5,W,1.5);
+      ctx.beginPath();ctx.rect(0,bandY,W,86);ctx.clip();
+      ctx.font="44px Anton, Impact, sans-serif";ctx.textBaseline="middle";
+      var unit=ctx.measureText(line).width||400;
+      for(var x=-20;x<W;x+=unit){
+        ctx.fillStyle=CREAM;ctx.fillText(line,x,bandY+45);
+      }
+      ctx.restore();
+      finishPass(ctx);
+    },
+    split:function(ctx){
+      ctx.save();
+      ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(W*.62,0);ctx.lineTo(W*.38,H);ctx.lineTo(0,H);ctx.closePath();ctx.clip();
+      cover(ctx,0,0,W,H,{filter:"saturate(1.02) contrast(1.03)"});
+      ctx.restore();
+      ctx.save();
+      ctx.beginPath();ctx.moveTo(W*.62,0);ctx.lineTo(W,0);ctx.lineTo(W,H);ctx.lineTo(W*.38,H);ctx.closePath();ctx.clip();
+      cover(ctx,0,0,W,H,{zoomMul:2.1,filter:"saturate(1.32) contrast(1.1) sepia(.18)"});
+      ctx.restore();
+      ctx.save();ctx.strokeStyle=CREAM;ctx.lineWidth=3;
+      ctx.shadowColor="rgba(0,0,0,.7)";ctx.shadowBlur=18;
+      ctx.beginPath();ctx.moveTo(W*.62,0);ctx.lineTo(W*.38,H);ctx.stroke();ctx.restore();
+      shade(ctx,.48,.55);
+      bigWord(ctx,titleText(),44,196,W-88,"left",CREAM,190);
+      if(secondText())bigWord(ctx,secondText(),W-44,H-58,W-88,"right",state.accent,190);
+      caption(ctx,captionText(),46,244,"left");
+      finishPass(ctx);
+    }    ,
+    geometry:function(ctx){
+      /* Symbol only on a regular 4x6 postcard (600x900 here, 1200x1800 export).
+         The original photo is never drawn — only its colors + light structure,
+         compressed into one abstract mark. Text is tiny index notation only. */
+      var PAPER="#f4f0e6",INK2="#171512";
+      var pal=state.palette&&state.palette.length?state.palette:["#14707e","#e8a33d","#d92b35"];
+      var prof=state.profile&&state.profile.length===10?state.profile:[.4,.62,.5,.78,.58,.7,.46,.66,.52,.6];
+      ctx.fillStyle=PAPER;ctx.fillRect(0,0,W,H);
+      ctx.save();ctx.strokeStyle="rgba(23,21,18,.09)";ctx.lineWidth=1;
+      for(var gx=75;gx<W;gx+=75){ctx.beginPath();ctx.moveTo(gx,0);ctx.lineTo(gx,H);ctx.stroke()}
+      for(var gy=112;gy<H;gy+=112){ctx.beginPath();ctx.moveTo(0,gy);ctx.lineTo(W,gy);ctx.stroke()}
+      ctx.strokeStyle="rgba(23,21,18,.6)";ctx.lineWidth=2;
+      [[48,51],[552,51],[48,849],[552,849]].forEach(function(pt){
+        ctx.beginPath();ctx.moveTo(pt[0]-12,pt[1]);ctx.lineTo(pt[0]+12,pt[1]);
+        ctx.moveTo(pt[0],pt[1]-12);ctx.lineTo(pt[0],pt[1]+12);ctx.stroke();
+      });
+      ctx.restore();
+      function tiny(text,x,y,align,size,alpha){
+        ctx.save();ctx.font="500 "+(size||15)+"px 'IBM Plex Mono', monospace";
+        try{ctx.letterSpacing="4px"}catch(e){}
+        ctx.textAlign=align||"left";ctx.fillStyle="rgba(23,21,18,"+(alpha==null?1:alpha)+")";
+        ctx.fillText(text,x,y);ctx.restore();
+      }
+      tiny("SYMBOL STUDY — 09",72,78,"left",15);
+      tiny("4 × 6 IN",528,78,"right",15);
+      var cx=300,cy=381,r=177;
+      var a0=-2.35+((state.seed||7)%70)/100; /* arc opening varies with the photo */
+      /* wedge sector in the photo's second color */
+      ctx.save();ctx.fillStyle=pal[1]||pal[0];ctx.globalAlpha=.92;
+      ctx.beginPath();ctx.moveTo(cx,cy);
+      ctx.arc(cx,cy,r,a0+2.5,a0+3.65);ctx.closePath();ctx.fill();ctx.restore();
+      /* riso registration ghost, then the main arc */
+      ctx.save();ctx.globalAlpha=.5;ctx.strokeStyle=pal[0];ctx.lineWidth=16;
+      ctx.beginPath();ctx.arc(cx+6,cy+6,r,a0,a0+4.25);ctx.stroke();ctx.restore();
+      ctx.save();ctx.strokeStyle=INK2;ctx.lineWidth=16;
+      ctx.beginPath();ctx.arc(cx,cy,r,a0,a0+4.25);ctx.stroke();ctx.restore();
+      ctx.save();ctx.fillStyle=PAPER;ctx.beginPath();ctx.arc(cx,cy,51,0,6.2832);ctx.fill();
+      ctx.strokeStyle=INK2;ctx.lineWidth=3.5;ctx.stroke();
+      ctx.fillStyle=pal[2]||pal[0];ctx.beginPath();ctx.arc(cx,cy,10,0,6.2832);ctx.fill();ctx.restore();
+      /* structure line from the photo's light profile, with numbered nodes */
+      var pts=prof.map(function(v,i){return [111+i*42,612-v*150]});
+      function line(off,color,width,alpha){
+        ctx.save();ctx.globalAlpha=alpha;ctx.strokeStyle=color;ctx.lineWidth=width;ctx.lineJoin="round";
+        ctx.beginPath();pts.forEach(function(pt,i){
+          if(i===0)ctx.moveTo(pt[0]+off,pt[1]+off);else ctx.lineTo(pt[0]+off,pt[1]+off);
+        });ctx.stroke();ctx.restore();
+      }
+      line(4,pal[0],2.4,.55);line(0,INK2,4.5,1);
+      [0,3,6,9].forEach(function(i,n){
+        ctx.save();ctx.fillStyle=PAPER;ctx.strokeStyle=INK2;ctx.lineWidth=3.5;
+        ctx.beginPath();ctx.arc(pts[i][0],pts[i][1],9,0,6.2832);ctx.fill();ctx.stroke();ctx.restore();
+        tiny("0"+(n+1),pts[i][0]-14,pts[i][1]+(n%2?-20:34),"left",13,.75);
+      });
+      /* modular bars from the same profile */
+      var barColors=[INK2,pal[0],INK2,pal[1]||pal[0],INK2,pal[2]||pal[0],INK2,pal[0],INK2,"rgba(23,21,18,.45)"];
+      prof.forEach(function(v,i){
+        var bh=48+v*92;
+        ctx.fillStyle=barColors[i];
+        ctx.fillRect(129+i*36,735-bh,20,bh);
+      });
+      ctx.save();ctx.fillStyle=INK2;ctx.fillRect(108,735,384,3);ctx.restore();
+      tiny(titleText()+" — EXTRACTED, NOT COPIED",72,810,"left",15);
+      var sub=(captionText()||secondText()||"geometry / module / negative space").toUpperCase();
+      tiny(sub,72,843,"left",13,.62);
+      ctx.save();ctx.strokeStyle=pal[2]||pal[0];ctx.lineWidth=3.5;
+      ctx.beginPath();ctx.arc(510,822,15,0,6.2832);ctx.stroke();
+      ctx.fillStyle=pal[2]||pal[0];ctx.beginPath();ctx.arc(510,822,4,0,6.2832);ctx.fill();ctx.restore();
+      grain(ctx,.05+state.finish*.09);
+    }
+
+  };
+
+  function renderInto(canvas,style,scale){
+    W=style.w||800;H=style.h||1000; /* geometry postcard is 600x900, posters 800x1000 */
+    canvas.width=W*scale;canvas.height=H*scale;
+    var ctx=canvas.getContext("2d");
+    ctx.setTransform(scale,0,0,scale,0,0);
+    ctx.fillStyle="#14100e";ctx.fillRect(0,0,W,H);
+    if(state.img)DRAW[style.id](ctx);
+  }
+  function renderExport(style){
+    var c=document.createElement("canvas");
+    renderInto(c,style,2); /* posters 1600x2000, geometry postcard 1200x1800 */
+    return c;
+  }
+  var queued=false;
+  function renderAll(){
+    if(queued)return;queued=true;
+    requestAnimationFrame(function(){
+      queued=false;
+      STYLES.forEach(function(s){renderInto(cards[s.id].canvas,s,1)});
+    });
+  }
+  function download(style){
+    renderExport(style).toBlob(function(blob){
+      if(!blob)return;
+      var a=document.createElement("a");
+      a.href=URL.createObjectURL(blob);
+      a.download=titleText().toLowerCase().replace(/[^a-z0-9]+/g,"-")+"-"+style.id+(style.postcard?"-postcard-4x6.png":"-poster.png");
+      document.body.appendChild(a);a.click();a.remove();
+      setTimeout(function(){URL.revokeObjectURL(a.href)},4000);
+    },"image/png");
+  }
+  document.getElementById("downloadAll").addEventListener("click",function(){
+    STYLES.forEach(function(s,i){setTimeout(function(){download(s)},i*450)});
+  });
+
+  /* ---- accent sampled from the photo ---- */
+  function sampleAccent(){
+    if(!state.img)return;
+    var c=document.createElement("canvas");c.width=c.height=48;
+    var ctx=c.getContext("2d");
+    ctx.drawImage(state.img,0,0,48,48);
+    var d;try{d=ctx.getImageData(0,0,48,48).data}catch(e){return}
+    var best=null,bestScore=0;
+    for(var i=0;i<d.length;i+=4){
+      var r=d[i],g=d[i+1],b=d[i+2];
+      var mx=Math.max(r,g,b),mn=Math.min(r,g,b);
+      var score=(mx-mn)*(mx/255);
+      if(score>bestScore&&mx>70){bestScore=score;best=[r,g,b]}
+    }
+    if(!best)return;
+    /* lift toward a readable poster accent, keep the photo's hue */
+    var mx=Math.max(best[0],best[1],best[2])||1,k=235/mx;
+    var rgb=best.map(function(v){return Math.min(255,Math.round(v*k*.72+255*.28))});
+    state.accentRGB=rgb;
+    state.accent="rgb("+rgb[0]+","+rgb[1]+","+rgb[2]+")";
+  }
+
+/* palette + light profile + seed for the geometry symbol, from the photo itself */
+  function analyzePhoto(){
+    if(!state.img)return;
+    var c=document.createElement("canvas");c.width=c.height=60;
+    var ctx=c.getContext("2d");
+    ctx.drawImage(state.img,0,0,60,60);
+    var d;try{d=ctx.getImageData(0,0,60,60).data}catch(e){return}
+    var buckets={},seed=0,cols=[];
+    for(var i=0;i<10;i++)cols.push({sum:0,n:0});
+    for(var y=0;y<60;y++)for(var x=0;x<60;x++){
+      var idx=(y*60+x)*4,r=d[idx],g=d[idx+1],b=d[idx+2];
+      seed=(seed+r*3+g*5+b*7+x)%100000;
+      var lum=(r*.299+g*.587+b*.114)/255;
+      var col=Math.min(9,x/6|0);cols[col].sum+=lum;cols[col].n++;
+      var mx=Math.max(r,g,b),mn=Math.min(r,g,b);
+      if(mx-mn<38||mx<55)continue;
+      var key=(r>>5)+","+(g>>5)+","+(b>>5);
+      var bk=buckets[key]||(buckets[key]={r:0,g:0,b:0,n:0,score:0});
+      bk.r+=r;bk.g+=g;bk.b+=b;bk.n++;bk.score+=(mx-mn)*(mx/255);
+    }
+    state.seed=seed;
+    var raw=cols.map(function(col){return col.n?col.sum/col.n:.5});
+    state.profile=raw.map(function(v,i){
+      var a=raw[Math.max(0,i-1)],b2=raw[Math.min(9,i+1)];
+      return Math.max(.14,Math.min(.96,(a+v*2+b2)/4));
+    });
+    var cands=Object.keys(buckets).map(function(k){
+      var bk=buckets[k];
+      return {rgb:[bk.r/bk.n,bk.g/bk.n,bk.b/bk.n],score:bk.score};
+    }).sort(function(a,b){return b.score-a.score});
+    var picked=[];
+    cands.forEach(function(cand){
+      if(picked.length>=3)return;
+      var far=picked.every(function(p){
+        var dr=p[0]-cand.rgb[0],dg=p[1]-cand.rgb[1],db=p[2]-cand.rgb[2];
+        return dr*dr+dg*dg+db*db>110*110;
+      });
+      if(far)picked.push(cand.rgb);
+    });
+    var fallbacks=[[20,112,126],[232,163,61],[217,43,53]];
+    while(picked.length<3)picked.push(fallbacks[picked.length]);
+    state.palette=picked.map(function(rgb){
+      var mx=Math.max(rgb[0],rgb[1],rgb[2])||1,k=225/mx;
+      var lifted=rgb.map(function(v){return Math.min(255,Math.round(v*k*.78+255*.14))});
+      return "rgb("+lifted[0]+","+lifted[1]+","+lifted[2]+")";
+    });
+  }
+
+  /* ---- upload ---- */
+  var status=document.getElementById("photoStatus");
+  function setPhoto(img,name){
+    state.img=img;state.name=name;
+    sampleAccent();analyzePhoto();renderAll();
+    status.innerHTML="Now making from <b>"+name.replace(/</g,"&lt;")+"</b> · "+
+      img.naturalWidth+" × "+img.naturalHeight+" · all seven styles below";
+  }
+  function loadFile(file){
+    if(!file||!/^image\//.test(file.type)){
+      status.textContent="That was not an image — drop a JPG, PNG or WebP photo.";
+      return;
+    }
+    var url=URL.createObjectURL(file),img=new Image();
+    img.onload=function(){setPhoto(img,file.name||"your photo")};
+    img.onerror=function(){status.textContent="Could not read that file — try another photo."};
+    img.src=url;
+  }
+  var input=document.getElementById("photoInput"),dz=document.getElementById("dropzone");
+  input.addEventListener("change",function(){loadFile(input.files[0]);input.value=""});
+  dz.addEventListener("keydown",function(e){
+    if(e.key==="Enter"||e.key===" "){e.preventDefault();input.click()}
+  });
+  ["dragenter","dragover"].forEach(function(ev){
+    dz.addEventListener(ev,function(e){e.preventDefault();dz.classList.add("drag")});
+  });
+  ["dragleave","drop"].forEach(function(ev){
+    dz.addEventListener(ev,function(e){e.preventDefault();dz.classList.remove("drag")});
+  });
+  dz.addEventListener("drop",function(e){
+    var f=e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files[0];
+    loadFile(f);
+  });
+  document.addEventListener("paste",function(e){
+    var items=e.clipboardData&&e.clipboardData.items;if(!items)return;
+    for(var i=0;i<items.length;i++){
+      if(/^image\//.test(items[i].type)){loadFile(items[i].getAsFile());break}
+    }
+  });
+
+  /* ---- controls ---- */
+  function bindText(id,key){
+    document.getElementById(id).addEventListener("input",function(){
+      state[key]=this.value;renderAll();
+    });
+  }
+  bindText("makeTitle","title");bindText("makeSecond","second");bindText("makeCaption","caption");
+  document.getElementById("placeChips").querySelectorAll(".chip").forEach(function(c){
+    c.addEventListener("click",function(){
+      state.place=c.getAttribute("data-place");
+      this.parentNode.querySelectorAll(".chip").forEach(function(x){x.classList.toggle("on",x===c)});
+      renderAll();
+    });
+  });
+  var zoom=document.getElementById("makeZoom"),zoomOut=document.getElementById("zoomOut");
+  zoom.addEventListener("input",function(){
+    state.zoom=zoom.value/100;zoomOut.textContent=zoom.value+"%";renderAll();
+  });
+  document.getElementById("makeX").addEventListener("input",function(){state.x=this.value/100;renderAll()});
+  document.getElementById("makeY").addEventListener("input",function(){state.y=this.value/100;renderAll()});
+  var fin=document.getElementById("makeFinish"),finOut=document.getElementById("finishOut");
+  fin.addEventListener("input",function(){
+    state.finish=fin.value/100;finOut.textContent=fin.value+"%";renderAll();
+  });
+
+  /* ---- sample photo so the wall is alive before the first upload ---- */
+  var sample=new Image();
+  sample.onload=function(){
+    if(!state.img)setPhoto(sample,"sample — powder day");
+    status.innerHTML="Showing a <b>sample photo</b> — upload yours above and all seven posters remake instantly";
+  };
+  sample.src="assets/hero-snow.jpg";
+  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(renderAll);
+  renderAll();
+})();
+</script>
+</body>
+</html>
