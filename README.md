@@ -2,7 +2,7 @@
 
 # Poster Studio
 
-### One photo in. Every poster style out — at finish level.
+### One photo in. Every poster style out, at finish level.
 
 Upload an image and get it back as scene-first, halftone, marquee, split, fluted-glass, brutalist, subject-in-letters and sports-micrographics posters. Photographic, textured, thumbnail-readable. Big word top and/or bottom, never center. Colors come from the photo.
 
@@ -21,7 +21,7 @@ Upload an image and get it back as scene-first, halftone, marquee, split, fluted
 <tr align="center"><td><b>Subject in Letters</b></td><td><b>Fluted Glass</b></td><td><b>Brutalist</b></td><td><b>Sports Micrographics</b></td></tr>
 </table>
 
-**Open `index.html` — no build, no install. Or run the master prompt and make your own.**
+**Open `index.html`, no build, no install. Or run the master prompt and make your own.**
 
 </div>
 
@@ -40,26 +40,26 @@ Upload an image and get it back as scene-first, halftone, marquee, split, fluted
 | 09 | Geometry Symbol Postcard | Abstract geometry symbol, 4×6 postcard, bottom section only |
 | 10 | §20 Fluted Glass | Reeded-glass rib refraction over photo only, type razor sharp |
 | 11 | §24 Brutalist Type-Weight | B/W harsh photo, loud color field, huge stacked type, barcode/spec boxes, grain |
-| 12 | §25 Subject in Letters ("jump style") | Fat halftone letters, glass subject inside/over letters, specimen repeat below — liked a lot |
+| 12 | §25 Subject in Letters ("jump style") | Fat halftone letters, glass subject inside/over letters, specimen repeat below, liked a lot |
 | 13 | §26 Sports Micrographics | Motion-blur background, sharp athlete, giant number, spec tables/barcodes |
-Dormant-Awake was tested, judged poor, and deleted — kept in gallery history only, not a style.
+Dormant-Awake was tested, judged poor, and deleted, kept in gallery history only, not a style.
 ## Samples
 `samples/` + `assets/`: AI-generated posters (dragonfruit §20, owl §24, JUMP frog §25, sprint §26, margherita set). Personal photos excluded.
-## How to use
+## How to use it
 Open `index.html` (static, no build) for library/gallery/brief builder, or run `docs/master-prompt-20-25.md` with an image model for §20/§25 at the same level. QC: thumbnail-readable subject, sharp type, texture/detail, no toy/flat-CSS look.
 ## Status
 Built Dec 2026. License: see `LICENSE-NOTE.md`.
-## Privacy / safety
+## Privacy
 No credentials, emails, personal photos, account data, or databases are included. Sample media is AI-generated or placeholder. Verify rights before using third-party characters, brands, music, or photos.
 
-## Source code
-`index.html` is the complete static source (HTML/CSS/JS in one file, no build step) — open it directly. Style recipes in `docs/styles.md`, §20/§25 master prompt in `docs/master-prompt-20-25.md`, samples in `samples/` + `assets/`.
+## Code
+`index.html` is the complete static source (HTML/CSS/JS in one file, no build step), open it directly. Style recipes in `docs/styles.md`, §20/§25 master prompt in `docs/master-prompt-20-25.md`, samples in `samples/` + `assets/`.
 
-## File map — what each file is
+## What each file is
 
 | Path | What it is |
 |---|---|
-| `index.html` | The complete app: HTML/CSS/JS in one file. Code provided, runnable as-is — open in any browser, no build or install. |
+| `index.html` | The complete app: HTML/CSS/JS in one file. Code provided, runnable as-is, open in any browser, no build or install. |
 | `docs/master-prompt-20-25.md` | Reproducible master prompt for the §20 fluted-glass and §25 subject-in-letters styles. |
 | `docs/styles.md` | Short index of every poster style and its recipe. |
 | `samples/` | Finished sample posters, one per headline style. |
