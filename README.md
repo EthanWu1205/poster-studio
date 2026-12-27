@@ -54,3 +54,15 @@ No credentials, emails, personal photos, account data, or databases are included
 
 ## Source code
 `index.html` is the complete static source (HTML/CSS/JS in one file, no build step) — open it directly. Style recipes in `docs/styles.md`, §20/§25 master prompt in `docs/master-prompt-20-25.md`, samples in `samples/` + `assets/`.
+
+## File map — what each file is
+
+| Path | What it is |
+|---|---|
+| `index.html` | The complete app: HTML/CSS/JS in one file. Code provided, runnable as-is — open in any browser, no build or install. |
+| `docs/master-prompt-20-25.md` | Reproducible master prompt for the §20 fluted-glass and §25 subject-in-letters styles. |
+| `docs/styles.md` | Short index of every poster style and its recipe. |
+| `samples/` | Finished sample posters, one per headline style. |
+| `assets/` | Source and sample images the gallery uses. |
+| `LICENSE-NOTE.md` | License / usage note. |
+| `.gitignore` | Keeps local databases, env files, and build output out of git. |
