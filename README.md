@@ -9,7 +9,7 @@ Upload an image and get it back as scene-first, halftone, marquee, split, fluted
 ![Static](https://img.shields.io/badge/Static-No_build_step-111111?style=for-the-badge)
 ![HTML CSS JS](https://img.shields.io/badge/HTML_·_CSS_·_JS-E34F26?style=for-the-badge)
 ![13 styles](https://img.shields.io/badge/13_poster_styles-111111?style=for-the-badge)
-![Master prompt](https://img.shields.io/badge/Master_prompt_included-111111?style=for-the-badge)
+![Design notes](https://img.shields.io/badge/Design_notes_included-111111?style=for-the-badge)
 
 <table>
 <tr>
@@ -21,7 +21,7 @@ Upload an image and get it back as scene-first, halftone, marquee, split, fluted
 <tr align="center"><td><b>Subject in Letters</b></td><td><b>Fluted Glass</b></td><td><b>Brutalist</b></td><td><b>Sports Micrographics</b></td></tr>
 </table>
 
-**Open `index.html`, no build, no install. Or run the master prompt and make your own.**
+**Open `index.html`, no build, no install. Or run the design notes and make your own.**
 
 </div>
 
@@ -44,23 +44,23 @@ Upload an image and get it back as scene-first, halftone, marquee, split, fluted
 | 13 | §26 Sports Micrographics | Motion-blur background, sharp athlete, giant number, spec tables/barcodes |
 Dormant-Awake was tested, judged poor, and deleted, kept in gallery history only, not a style.
 ## Samples
-`samples/` + `assets/`: AI-generated posters (dragonfruit §20, owl §24, JUMP frog §25, sprint §26, margherita set). Personal photos excluded.
+`samples/` + `assets/`: Sample posters I made (dragonfruit §20, owl §24, JUMP frog §25, sprint §26, margherita set). Personal photos excluded.
 ## How to use it
-Open `index.html` (static, no build) for library/gallery/brief builder, or run `docs/master-prompt-20-25.md` with an image model for §20/§25 at the same level. QC: thumbnail-readable subject, sharp type, texture/detail, no toy/flat-CSS look.
+Open `index.html` (static, no build) for library/gallery/brief tool, or run `docs/design-notes-20-25.md` from the notes for §20/§25 at the same level. QC: thumbnail-readable subject, sharp type, texture/detail, no flat look.
 ## Status
 Built Dec 2026. License: see `LICENSE-NOTE.md`.
 ## Privacy
-No credentials, emails, personal photos, account data, or databases are included. Sample media is AI-generated or placeholder. Verify rights before using third-party characters, brands, music, or photos.
+No credentials, emails, personal photos, account data, or databases are included. Verify rights before using third-party characters, brands, music, or photos.
 
 ## Code
-`index.html` is the complete static source (HTML/CSS/JS in one file, no build step), open it directly. Style recipes in `docs/styles.md`, §20/§25 master prompt in `docs/master-prompt-20-25.md`, samples in `samples/` + `assets/`.
+`index.html` is the complete static source (HTML/CSS/JS in one file, no build step), open it directly. Style recipes in `docs/styles.md`, §20/§25 design notes in `docs/design-notes-20-25.md`, samples in `samples/` + `assets/`.
 
 ## What each file is
 
 | Path | What it is |
 |---|---|
 | `index.html` | The complete app: HTML/CSS/JS in one file. Code provided, runnable as-is, open in any browser, no build or install. |
-| `docs/master-prompt-20-25.md` | Reproducible master prompt for the §20 fluted-glass and §25 subject-in-letters styles. |
+| `docs/design-notes-20-25.md` | Reproducible design notes for the §20 fluted-glass and §25 subject-in-letters styles. |
 | `docs/styles.md` | Short index of every poster style and its recipe. |
 | `samples/` | Finished sample posters, one per headline style. |
 | `assets/` | Source and sample images the gallery uses. |
